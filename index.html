@@ -371,7 +371,7 @@
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
           <span class="text-xl">⚙️</span><span>교사 설정 · 연동</span>
         </button>
-        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v2.9 (2026.12.11)</div>
+        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v2.11 (2026.12.11)</div>
       </div>
     </aside>
 
@@ -476,7 +476,7 @@
   <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm md:text-base" style="background: var(--accent-teal-dark);"></div>
 
   <script>
-    const APP_VERSION = 'v2.9 (2026.12.11)';
+    const APP_VERSION = 'v2.11 (2026.12.11)';
     
     function compressImageDataUrl(dataUrl, maxDim = 360, quality = 0.78) {
       return new Promise((resolve) => {
@@ -1238,6 +1238,9 @@
       const hcLbl = document.getElementById('hc-label');
       if (hcLbl) hcLbl.textContent = state.highContrast ? '기본화면' : '고대비';
       syncMonthCalendarToToday(false);
+      const hint = document.getElementById('pin-hint-text');
+      if (hint) hint.style.display = (state.pinCode === '1234') ? 'block' : 'none';
+      if (typeof renderPinDots === 'function') renderPinDots();
       updateClockAndHeader();
       renderCurrentTab();
     }
@@ -1246,7 +1249,7 @@
       if (!state.firebaseUrl) return;
       const base = normalizeFirebaseUrl(state.firebaseUrl);
       try {
-        const res = await fetch(`${base}.json`);
+        const res = await fetch(`${base}.json`, { cache: 'no-store' });
         if (!res.ok) { cloudStatusText = `⚠️ Firebase 오류 (${res.status})`; return; }
         cloudStatusText = '🟢 클라우드 연결됨 (실시간 동기화 중)';
         const remote = await res.json();
@@ -3911,6 +3914,49 @@
       renderCurrentTab();
       showToast('프로그램이 삭제되었습니다.');
     }
+    function addTeacherItem() {
+      const inp = document.getElementById('new-teacher-name');
+      const lvlEl = document.getElementById('new-teacher-level');
+      const name = (inp?.value || '').trim();
+      if (!name) { showToast('선생님 이름을 입력해 주세요!'); return; }
+      const id = 't_' + Date.now();
+      const colors = ['#CDEAC0','#BDE0FE','#FFD6A5','#E2CFEA','#FDE2E4'];
+      state.teachers.push({
+        id,
+        name,
+        level: lvlEl ? lvlEl.value : 'A',
+        photo: makeAvatarSvg(name.slice(0, 1), colors[state.teachers.length % colors.length])
+      });
+      saveState();
+      renderCurrentTab();
+      showToast(`👩‍🏫 ${name} 선생님이 추가되었습니다!`);
+    }
+
+    function deleteTeacherItem(id) {
+      if (state.teachers.length <= 1) { showToast('최소 1명의 선생님은 남아있어야 합니다.'); return; }
+      const target = state.teachers.find(t => t.id === id);
+      state.teachers = state.teachers.filter(t => t.id !== id);
+      saveState();
+      renderCurrentTab();
+      if (target) showToast(`${target.name} 선생님이 삭제되었습니다.`);
+    }
+
+    function uploadTeacherPhoto(id, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const t = state.teachers.find(x => x.id === id);
+        if (t) {
+          t.photo = await compressImageDataUrl(e.target.result, 240, 0.72);
+          saveState();
+          renderCurrentTab();
+          showToast(`${t.name} 선생님 사진이 변경되었습니다!`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
     function addUserItem() {
       const name = document.getElementById('new-user-name')?.value.trim();
       const gender = document.getElementById('new-user-gender')?.value || 'M';
@@ -4059,6 +4105,44 @@
                   <label class="inline-block px-3 py-1 rounded-xl border text-xs font-bold cursor-pointer" style="background: var(--bg-mint);">
                     사진 올리기 <input type="file" accept="image/*" class="hidden" onchange="uploadProgramPhoto('${p.id}', this)" />
                   </label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card-ui p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-title text-xl">👩‍🏫 선생님 명단 관리 (총 ${state.teachers.length}명 · 추가/수정/삭제)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="new-teacher-name" type="text" class="px-3 py-1.5 rounded-xl border text-sm font-bold w-32" placeholder="선생님 이름" />
+                <select id="new-teacher-level" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold">
+                  <option value="A">역할 A</option>
+                  <option value="B">역할 B</option>
+                  <option value="C">역할 C</option>
+                </select>
+                <button onclick="addTeacherItem()" class="hc-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent-teal);">+ 선생님 추가</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.teachers.map(t => `
+                <div class="p-3 rounded-2xl border-2 flex items-center gap-3" style="border-color: var(--border-soft);">
+                  <img src="${t.photo}" class="w-12 h-12 rounded-xl object-cover border shrink-0" />
+                  <div class="flex-1 min-w-0 space-y-1">
+                    <div class="flex items-center gap-2">
+                      <input type="text" value="${t.name}" onchange="const x=state.teachers.find(a=>a.id==='${t.id}'); if(x){x.name=this.value; saveState();}" class="font-bold text-base w-28 px-2 py-0.5 rounded border" />
+                      <select onchange="const x=state.teachers.find(a=>a.id==='${t.id}'); if(x){x.level=this.value; saveState();}" class="text-xs px-2 py-1 rounded border font-bold">
+                        <option value="A" ${t.level==='A'?'selected':''}>역할 A</option>
+                        <option value="B" ${t.level==='B'?'selected':''}>역할 B</option>
+                        <option value="C" ${t.level==='C'?'selected':''}>역할 C</option>
+                      </select>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                      <label class="px-2 py-0.5 rounded border cursor-pointer" style="background: var(--bg-soft);">
+                        사진 변경 <input type="file" accept="image/*" class="hidden" onchange="uploadTeacherPhoto('${t.id}', this)" />
+                      </label>
+                      <button onclick="deleteTeacherItem('${t.id}')" class="ml-auto px-2 py-0.5 rounded border font-bold bg-rose-50 text-rose-700">삭제</button>
+                    </div>
+                  </div>
                 </div>
               `).join('')}
             </div>
