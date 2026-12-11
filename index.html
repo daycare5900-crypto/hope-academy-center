@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>희망아카데미장애인주간이용센터 · 전자칠판 이용인 프로그램</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #FFFDF7;
+      --bg-sidebar: #FFF7E8;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FEF3DC;
+      --bg-mint: #E6F7F2;
+      --bg-peach: #FFEBE3;
+      --bg-lav: #F1ECFF;
+      --text-main: #2D2A32;
+      --text-sub: #666070;
+      --border-soft: #EFE3CE;
+      --accent-teal: #1E9E89;
+      --accent-teal-dark: #147868;
+      --accent-amber: #F59E0B;
+      --accent-coral: #F97362;
+      --shadow-card: 0 6px 20px rgba(74, 58, 35, 0.06);
+    }
+
+    body.high-contrast {
+      --bg-app: #000000;
+      --bg-sidebar: #0A0F18;
+      --bg-card: #111827;
+      --bg-soft: #1E293B;
+      --bg-mint: #0F293A;
+      --bg-peach: #1F2430;
+      --bg-lav: #1A1F36;
+      --text-main: #FFFFFF;
+      --text-sub: #BAE6FD;
+      --border-soft: #E2E8F0;
+      --accent-teal: #38BDF8;
+      --accent-teal-dark: #0284C7;
+      --accent-amber: #38BDF8;
+      --accent-coral: #FB7185;
+      --shadow-card: 0 0 0 2px #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-title {
+      font-family: 'Jua', 'Gowun Dodum', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .card-ui {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .nav-btn {
+      transition: all 0.18s ease;
+      border: 2px solid transparent;
+    }
+    .nav-btn:hover {
+      background-color: var(--bg-soft);
+    }
+    .nav-btn.active {
+      background-color: var(--accent-teal);
+      color: #FFFFFF !important;
+      border-color: var(--accent-teal-dark);
+      box-shadow: 0 4px 12px rgba(30, 158, 137, 0.25);
+    }
+    body.high-contrast .nav-btn.active {
+      background-color: #38BDF8 !important;
+      color: #000000 !important;
+      border-color: #FFFFFF !important;
+    }
+
+    body.high-contrast .card-ui {
+      background: #111111 !important;
+      background-image: none !important;
+      color: #FFFFFF !important;
+      border: 2px solid #E2E8F0 !important;
+    }
+    body.high-contrast .hc-btn-primary {
+      background: #38BDF8 !important;
+      color: #000000 !important;
+      border: 2px solid #FFFFFF !important;
+    }
+    body.high-contrast button:not(.nav-btn):not(.vk-key):not(.hc-btn-primary):not([data-art-color]) {
+      background: #1A1A1A !important;
+      color: #FFFFFF !important;
+      border: 2px solid #E2E8F0 !important;
+    }
+    body.high-contrast input,
+    body.high-contrast select,
+    body.high-contrast textarea {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+      border: 2px solid #E2E8F0 !important;
+    }
+    body.high-contrast .bg-white,
+    body.high-contrast .bg-amber-50,
+    body.high-contrast .bg-amber-100,
+    body.high-contrast .bg-emerald-50,
+    body.high-contrast .bg-emerald-100,
+    body.high-contrast .bg-sky-50,
+    body.high-contrast .bg-rose-50,
+    body.high-contrast .bg-purple-50,
+    body.high-contrast .bg-slate-50,
+    body.high-contrast .bg-gray-100 {
+      background-color: #161616 !important;
+      color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+    }
+    body.high-contrast .text-amber-800,
+    body.high-contrast .text-emerald-800,
+    body.high-contrast .text-rose-700,
+    body.high-contrast .text-teal-600,
+    body.high-contrast .text-gray-500,
+    body.high-contrast .text-gray-600,
+    body.high-contrast .text-slate-500,
+    body.high-contrast .text-slate-600 {
+      color: #BAE6FD !important;
+    }
+
+    .karaoke-theme {
+      background: radial-gradient(circle at top right, #2D124D 0%, #130B24 55%, #090612 100%);
+      color: #F8FAFC;
+      border: 2px solid #A855F7;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.28);
+    }
+    .karaoke-neon-text {
+      text-shadow: 0 0 10px rgba(236, 72, 153, 0.8), 0 0 20px rgba(168, 85, 247, 0.6);
+    }
+    .karaoke-card {
+      background: rgba(24, 15, 45, 0.85);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(160, 140, 110, 0.35);
+      border-radius: 999px;
+    }
+
+    #virtual-keyboard {
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    #virtual-keyboard.hidden-vk {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .vk-key {
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+    .vk-key:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+  <!-- Top Header -->
+  <header id="app-header" class="shrink-0 z-30 border-b-2 px-3 md:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobile-menu-btn" onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl border-2" style="border-color: var(--border-soft); background: var(--bg-soft);" aria-label="메뉴 열기">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+      <label class="h-11 px-2 rounded-2xl flex items-center justify-center shrink-0 bg-white border-2 cursor-pointer" style="border-color: var(--border-soft);" title="클릭해서 기관 원본 로고 이미지 올리기">
+        <img id="header-logo-img" src="" alt="기관 로고" class="h-8 w-auto object-contain hidden" />
+        <span id="header-logo-placeholder" class="text-xs font-bold px-1.5" style="color: var(--accent-teal-dark);">+ 로고 올리기</span>
+        <input type="file" accept="image/*" class="hidden" onchange="uploadCenterLogo(this)" />
+      </label>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="header-center-name" class="font-title text-xl md:text-2xl truncate">희망아카데미장애인주간이용센터</h1>
+          <span id="header-president-badge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-bold border-2" style="background: var(--bg-soft); border-color: var(--accent-amber);">
+            <img id="header-president-img" src="" alt="반장" class="w-5 h-5 rounded-full object-cover" />
+            <span id="header-president-text"></span>
+          </span>
+        </div>
+        <p id="header-clock" class="text-xs md:text-sm" style="color: var(--text-sub);"></p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 text-sm font-bold" style="background: var(--bg-mint); border-color: var(--border-soft);">
+        <span>🌤️</span>
+        <span id="header-weather">안양시 호계동 · 맑음 8°C</span>
+      </div>
+
+      <button onclick="toggleVirtualKeyboardManual()" class="px-3 py-2 rounded-xl border-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--bg-soft); border-color: var(--border-soft);" title="가상 키보드 열기/닫기">
+        <span>⌨️</span>
+        <span class="hidden md:inline">키보드</span>
+      </button>
+
+      <button id="hc-toggle-btn" onclick="toggleHighContrast()" class="px-3 py-2 rounded-xl border-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--bg-card); border-color: var(--border-soft);">
+        <span>👁️</span>
+        <span id="hc-label">고대비</span>
+      </button>
+
+      <button onclick="toggleTimerPanel()" class="hc-btn-primary px-3.5 py-2 rounded-xl text-sm font-bold text-white flex items-center gap-1.5" style="background: var(--accent-teal);">
+        <span>⏱️</span>
+        <span id="header-timer-mini">타이머</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="flex-1 flex relative min-h-0 overflow-hidden">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed lg:static top-0 left-0 z-40 lg:z-20 h-full w-64 shrink-0 border-r-2 p-2 overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0 flex flex-col justify-between gap-0.5" style="background-color: var(--bg-sidebar); border-color: var(--border-soft);">
+      <div class="flex items-center justify-between lg:hidden pb-2 border-b" style="border-color: var(--border-soft);">
+        <span class="font-title text-lg">메뉴 선택</span>
+        <button onclick="toggleSidebar(false)" class="p-1.5 rounded-lg border" style="border-color: var(--border-soft);">✕</button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">오늘의 하루</div>
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🏠</span><span>홈 · 지금 뭐해요?</span>
+        </button>
+        <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">📅</span><span>계획표 · 식단표</span>
+        </button>
+        <button onclick="switchTab('closing')" data-tab="closing" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🌙</span><span>종례 · 하루 마무리</span>
+        </button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">생활 · 건강</div>
+        <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">✅</span><span>출석 체크</span>
+        </button>
+        <button onclick="switchTab('brushing')" data-tab="brushing" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🪥</span><span>양치 호출</span>
+        </button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">주간 프로그램</div>
+        <button onclick="switchTab('dance')" data-tab="dance" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">💃</span><span>댄스 · 음악</span>
+        </button>
+        <button onclick="switchTab('art')" data-tab="art" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🎨</span><span>미술 칠판</span>
+        </button>
+        <button onclick="switchTab('baking')" data-tab="baking" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🥐</span><span>제과제빵 · 조 편성</span>
+        </button>
+        <button onclick="switchTab('sports')" data-tab="sports" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🎳</span><span>맞춤형 스포츠</span>
+        </button>
+        <button onclick="switchTab('karaoke')" data-tab="karaoke" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🎤</span><span>희망 노래방</span>
+        </button>
+        <button onclick="switchTab('music')" data-tab="music" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🎧</span><span>노래 듣기</span>
+        </button>
+      </div>
+
+      <div class="space-y-0.5">
+        <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-sub);">기록 · 선거 · 설정</div>
+        <button onclick="switchTab('records')" data-tab="records" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🏆</span><span>기록실 · 티어표</span>
+        </button>
+        <button onclick="switchTab('election')" data-tab="election" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">🗳️</span><span>반장 선거 · 개표</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
+          <span class="text-xl">⚙️</span><span>교사 설정 · 연동</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-1 min-w-0 h-full overflow-y-auto lg:overflow-hidden p-3 md:p-4 flex flex-col"></main>
+  </div>
+
+  <!-- Floating Visual Timer -->
+  <div id="floating-timer-wrap" class="fixed bottom-4 right-4 z-40 hidden">
+    <div id="floating-timer-expanded" class="card-ui p-4 w-72 sm:w-80 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-title text-base flex items-center gap-1.5">⏱️ 시각 타이머</span>
+        <div class="flex items-center gap-1">
+          <button onclick="minimizeTimer(true)" class="px-2 py-1 rounded-lg text-xs font-bold border" style="border-color: var(--border-soft);">접기 ▾</button>
+          <button onclick="toggleTimerPanel(false)" class="px-2 py-1 rounded-lg text-xs font-bold border" style="border-color: var(--border-soft);">✕</button>
+        </div>
+      </div>
+      <div class="mb-2">
+        <input id="timer-label-input" type="text" value="자유 활동 시간" oninput="state.timer.label=this.value" class="w-full px-3 py-1.5 rounded-xl border-2 text-sm font-bold text-center" style="border-color: var(--border-soft);" placeholder="무엇을 하는 시간인가요?" />
+      </div>
+      <div class="flex items-center justify-center my-2 relative">
+        <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-soft)" stroke-width="10"></circle>
+          <circle id="timer-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="var(--accent-coral)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="timer-display-text" class="font-title text-3xl">05:00</span>
+          <span id="timer-status-text" class="text-xs font-bold" style="color: var(--text-sub);">대기 중</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+        <button onclick="setTimerMinutes(1)" class="py-1.5 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">1분</button>
+        <button onclick="setTimerMinutes(3)" class="py-1.5 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">3분</button>
+        <button onclick="setTimerMinutes(5)" class="py-1.5 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">5분</button>
+        <button onclick="setTimerMinutes(10)" class="py-1.5 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">10분</button>
+      </div>
+      <div class="flex items-center gap-1.5 mb-2.5">
+        <input id="timer-custom-min" type="number" min="1" max="180" placeholder="분 입력" class="w-full px-2.5 py-1.5 rounded-xl border text-sm" style="border-color: var(--border-soft);" />
+        <button onclick="applyCustomTimer()" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0" style="background: var(--bg-mint); border-color: var(--border-soft);">설정</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="timer-start-btn" onclick="toggleTimerRun()" class="hc-btn-primary py-2 rounded-xl text-white font-bold text-sm" style="background: var(--accent-teal);">▶ 시작</button>
+        <button onclick="resetTimer()" class="py-2 rounded-xl border font-bold text-sm" style="background: var(--bg-soft); border-color: var(--border-soft);">↺ 초기화</button>
+      </div>
+    </div>
+
+    <button id="floating-timer-pill" onclick="minimizeTimer(false)" class="hidden card-ui px-4 py-2.5 flex items-center gap-2.5 shadow-xl animate-pulse-soft">
+      <span>⏱️</span>
+      <span id="timer-pill-label" class="font-bold text-sm max-w-[110px] truncate">자유 활동</span>
+      <span id="timer-pill-time" class="font-title text-lg" style="color: var(--accent-coral);">05:00</span>
+      <span class="text-xs">▲</span>
+    </button>
+  </div>
+
+  <!-- Virtual Keyboard for Electronic Whiteboard -->
+  <div id="virtual-keyboard" class="hidden-vk fixed bottom-0 left-0 right-0 z-50 border-t-2 p-2.5 md:p-3 shadow-2xl" style="background: var(--bg-sidebar); border-color: var(--border-soft);">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-2 gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-title text-sm md:text-base">⌨️ 전자칠판 가상 키보드</span>
+          <button onclick="vkToggleLang()" id="vk-lang-btn" class="px-3 py-1 rounded-xl border text-xs md:text-sm font-bold" style="background: var(--bg-card); border-color: var(--border-soft);">한/영 (현재: 한글)</button>
+          <button onclick="vkToggleShift()" id="vk-shift-btn" class="px-3 py-1 rounded-xl border text-xs md:text-sm font-bold" style="background: var(--bg-card); border-color: var(--border-soft);">⇧ 쌍자음/대문자</button>
+        </div>
+        <button onclick="hideVirtualKeyboard()" class="px-3 py-1 rounded-xl border text-xs md:text-sm font-bold" style="background: var(--accent-coral); color: #fff; border-color: transparent;">닫기 ✕</button>
+      </div>
+      <div id="vk-rows" class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Reusable In-Page Modal -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="card-ui w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 md:p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border-soft);">
+        <h3 id="modal-title" class="font-title text-xl"></h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-xl border font-bold" style="border-color: var(--border-soft);">닫기 ✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm md:text-base" style="background: var(--accent-teal-dark);"></div>
+
+  <script>
+    function makeAvatarSvg(name, bgHex) {
+      const initial = name ? name.slice(0, 1) : '😊';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <rect width="160" height="160" rx="32" fill="${bgHex}"/>
+        <circle cx="80" cy="64" r="30" fill="#FFF7ED"/>
+        <path d="M36 144 C36 108, 124 108, 124 144 Z" fill="#FFF7ED"/>
+        <circle cx="70" cy="62" r="3.5" fill="#3B2F2F"/>
+        <circle cx="90" cy="62" r="3.5" fill="#3B2F2F"/>
+        <path d="M72 74 Q80 82 88 74" stroke="#E17055" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <text x="80" y="138" text-anchor="middle" font-size="22" font-weight="bold" fill="#4A3F35" font-family="sans-serif">${initial}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const PASTEL_COLORS = ['#FADADD', '#D4F0F0', '#FFF1C9', '#E2D4F0', '#D9F2D9', '#FFE0C2', '#D6E6FF', '#FDE2E4'];
+
+    const DEFAULT_USERS = [
+      { id: 'u1', name: '김윤하', gender: 'F', level: 'A', karaokeTeacherPopup: false },
+      { id: 'u2', name: '이지은', gender: 'F', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u3', name: '장준홍', gender: 'M', level: 'B', karaokeTeacherPopup: true },
+      { id: 'u4', name: '하민지', gender: 'F', level: 'A', karaokeTeacherPopup: false },
+      { id: 'u5', name: '김원준', gender: 'M', level: 'C', karaokeTeacherPopup: true },
+      { id: 'u6', name: '성준호', gender: 'M', level: 'A', karaokeTeacherPopup: false },
+      { id: 'u7', name: '송주안', gender: 'M', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u8', name: '김승현', gender: 'M', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u9', name: '함윤형', gender: 'M', level: 'C', karaokeTeacherPopup: true },
+      { id: 'u10', name: '박경덕', gender: 'M', level: 'A', karaokeTeacherPopup: false },
+      { id: 'u11', name: '이승안', gender: 'M', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u12', name: '김현경', gender: 'F', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u13', name: '박수연', gender: 'F', level: 'A', karaokeTeacherPopup: false },
+      { id: 'u14', name: '강우리', gender: 'F', level: 'C', karaokeTeacherPopup: true },
+      { id: 'u15', name: '김명진', gender: 'M', level: 'B', karaokeTeacherPopup: false },
+      { id: 'u16', name: '하승빈', gender: 'M', level: 'A', karaokeTeacherPopup: false }
+    ].map((u, idx) => ({ ...u, photo: makeAvatarSvg(u.name, PASTEL_COLORS[idx % PASTEL_COLORS.length]) }));
+
+    const DEFAULT_TEACHERS = [
+      { id: 't1', name: '김선생님', level: 'A', photo: makeAvatarSvg('김', '#CDEAC0') },
+      { id: 't2', name: '이선생님', level: 'A', photo: makeAvatarSvg('이', '#BDE0FE') },
+      { id: 't3', name: '박선생님', level: 'B', photo: makeAvatarSvg('박', '#FFD6A5') },
+      { id: 't4', name: '최선생님', level: 'B', photo: makeAvatarSvg('최', '#E2CFEA') }
+    ];
+
+    const DEFAULT_PROGRAMS = [
+      { id: 'p_morning', name: '등원 및 아침조회', icon: '☀️', photo: '' },
+      { id: 'p_dance', name: '신나는 댄스', icon: '💃', photo: '' },
+      { id: 'p_art', name: '창의 미술', icon: '🎨', photo: '' },
+      { id: 'p_baking', name: '제과제빵', icon: '🥐', photo: '' },
+      { id: 'p_sports', name: '맞춤형 스포츠', icon: '🎳', photo: '' },
+      { id: 'p_karaoke', name: '희망 노래방', icon: '🎤', photo: '' },
+      { id: 'p_lunch', name: '점심식사 & 양치', icon: '🍱', photo: '' },
+      { id: 'p_closing', name: '종례 및 귀가', icon: '🌙', photo: '' }
+    ];
+
+    const DEFAULT_SCHEDULE = [
+      { start: '09:00', end: '10:00', title: '등원 및 아침조회', programId: 'p_morning' },
+      { start: '10:00', end: '11:00', title: '신나는 댄스', programId: 'p_dance' },
+      { start: '11:00', end: '12:00', title: '창의 미술', programId: 'p_art' },
+      { start: '12:00', end: '13:30', title: '점심식사 & 양치', programId: 'p_lunch' },
+      { start: '13:30', end: '15:00', title: '맞춤형 스포츠', programId: 'p_sports' },
+      { start: '15:00', end: '16:30', title: '희망 노래방', programId: 'p_karaoke' },
+      { start: '16:30', end: '17:30', title: '종례 및 귀가', programId: 'p_closing' }
+    ];
+
+    const DEFAULT_DANCE_SONGS = [
+      { id: 'd1', artist: '빅뱅', title: '붉은노을', cover: '', audioUrl: '' },
+      { id: 'd2', artist: 'QWER', title: '고민중독', cover: '', audioUrl: '' },
+      { id: 'd3', artist: '싸이', title: '나팔바지', cover: '', audioUrl: '' },
+      { id: 'd4', artist: '부석순', title: '파이팅해야지', cover: '', audioUrl: '' },
+      { id: 'd5', artist: 'AKMU', title: '소문의 낙원', cover: '', audioUrl: '' },
+      { id: 'd6', artist: '거북이', title: '비행기', cover: '', audioUrl: '' }
+    ];
+
+    const FOOD_EMOJI_MAP = [
+      { kw: '김치', emoji: '🥬', bg: '#FFE5E5' },
+      { kw: '된장', emoji: '🍲', bg: '#FFF0D6' },
+      { kw: '미역', emoji: '🥣', bg: '#E3F6EC' },
+      { kw: '불고기', emoji: '🥩', bg: '#FFE8D9' },
+      { kw: '돈까스', emoji: '🍛', bg: '#FFF2CC' },
+      { kw: '제육', emoji: '🍖', bg: '#FFDCDC' },
+      { kw: '닭', emoji: '🍗', bg: '#FFF0C2' },
+      { kw: '생선', emoji: '🐟', bg: '#E0F2FE' },
+      { kw: '계란', emoji: '🥚', bg: '#FFF9DB' },
+      { kw: '밥', emoji: '🍚', bg: '#F8FAFC' },
+      { kw: '국', emoji: '🍲', bg: '#FEF3C7' },
+      { kw: '찌개', emoji: '🥘', bg: '#FFE4E6' },
+      { kw: '과일', emoji: '🍎', bg: '#FFE4E6' },
+      { kw: '우유', emoji: '🥛', bg: '#EFF6FF' },
+      { kw: '빵', emoji: '🥐', bg: '#FEF3C7' },
+      { kw: '떡', emoji: '🍡', bg: '#FCE7F3' }
+    ];
+
+    
+    async function fetchRealFoodPhoto(menuName) {
+      if (!menuName) return '';
+      if (!state.planData.mealPhotos) state.planData.mealPhotos = {};
+      if (state.planData.mealPhotos[menuName]) return state.planData.mealPhotos[menuName];
+
+      const tryWiki = async (query) => {
+        try {
+          const url = `https://ko.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3&prop=pageimages&pithumbsize=320&format=json&origin=*`;
+          const res = await fetch(url);
+          const data = await res.json();
+          const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+          const withThumb = pages.sort((a, b) => (a.index || 99) - (b.index || 99)).find(p => p.thumbnail?.source);
+          return withThumb ? withThumb.thumbnail.source : '';
+        } catch (e) { return ''; }
+      };
+
+      let imgUrl = await tryWiki(menuName);
+      if (!imgUrl) imgUrl = await tryWiki(menuName + ' 음식');
+      if (imgUrl) {
+        state.planData.mealPhotos[menuName] = imgUrl;
+        saveState();
+      }
+      return imgUrl;
+    }
+
+    async function loadAllMealPhotos(rerender = true) {
+      const allMenus = [
+        ...state.planData.todayMenu,
+        ...Object.values(state.planData.weeklyMeals || {}).flat()
+      ];
+      const unique = [...new Set(allMenus)];
+      let updated = false;
+      for (const m of unique) {
+        if (!state.planData.mealPhotos?.[m]) {
+          const url = await fetchRealFoodPhoto(m);
+          if (url) updated = true;
+        }
+      }
+      if (updated && rerender && (state.activeTab === 'home' || state.activeTab === 'plan')) {
+        renderCurrentTab();
+      }
+    }
+
+    function getFoodVisual(menuName) {
+      for (const item of FOOD_EMOJI_MAP) {
+        if (menuName.includes(item.kw)) return item;
+      }
+      return { emoji: '🍽️', bg: '#F3F4F6' };
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem('haetsal_center_state_v1');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    const saved = loadSavedState();
+
+    const state = {
+      activeTab: 'home',
+      highContrast: saved?.highContrast || false,
+      centerName: saved?.centerName || '희망아카데미장애인주간이용센터',
+      centerLogo: saved?.centerLogo || '',
+      firebaseUrl: saved?.firebaseUrl || '',
+      users: saved?.users || DEFAULT_USERS,
+      teachers: saved?.teachers || DEFAULT_TEACHERS,
+      programs: saved?.programs || DEFAULT_PROGRAMS,
+      schedule: saved?.schedule || DEFAULT_SCHEDULE,
+      attendanceDate: new Date().toISOString().slice(0, 10),
+      attendanceHistory: saved?.attendanceHistory || {},
+      attendance: saved?.attendance || {},
+      planData: saved?.planData || {
+        viewMode: 'program',
+        period: 'today',
+        monthlyPlanImage: '',
+        monthlyMealImage: '',
+        todayMorning: '신나는 댄스',
+        todayAfternoon: '맞춤형 스포츠',
+        tomorrowMorning: '제과제빵',
+        tomorrowAfternoon: '희망 노래방',
+        weeklyPlans: {
+          월: { am: '신나는 댄스', pm: '창의 미술' },
+          화: { am: '제과제빵', pm: '맞춤형 스포츠' },
+          수: { am: '희망 노래방', pm: '신나는 댄스' },
+          목: { am: '창의 미술', pm: '제과제빵' },
+          금: { am: '맞춤형 스포츠', pm: '희망 노래방' }
+        },
+        mealPhotos: saved?.planData?.mealPhotos || {},
+        todayMenu: ['현미밥', '소고기미역국', '돼지불고기', '계란말이', '배추김치', '사과'],
+        weeklyMeals: {
+          월: ['잡곡밥', '된장찌개', '치즈돈까스', '배추김치'],
+          화: ['현미밥', '소고기미역국', '제육볶음', '계란말이'],
+          수: ['카레라이스', '콩나물국', '닭강정', '단무지'],
+          목: ['흑미밥', '어묵국', '생선까스', '배추김치'],
+          금: ['비빔밥', '맑은장국', '떡갈비', '과일샐러드']
+        }
+      },
+      brushing: saved?.brushing || {
+        firstGroup: 'F',
+        femaleOrder: [],
+        maleOrder: [],
+        currentIndex: 0,
+        activeGroup: 'F',
+        phoneMode: false,
+        lastCalledName: ''
+      },
+      dance: {
+        songs: saved?.dance?.songs || DEFAULT_DANCE_SONGS,
+        currentIndex: -1,
+        isPlaying: false,
+        rate: 1.0,
+        volume: 0.8
+      },
+      art: {
+        color: '#2D2A32',
+        size: 6,
+        tool: 'pen',
+        savedDrawings: saved?.art?.savedDrawings || [],
+        refImage: ''
+      },
+      baking: saved?.baking || {
+        groups: [
+          { id: 'gA', name: 'A조', teacherName: '김선생님', memberIds: ['u14', 'u8', 'u1', 'u3', 'u13', 'u2', 'u16', 'u4'] },
+          { id: 'gB', name: 'B조', teacherName: '이선생님', memberIds: ['u15', 'u12', 'u10', 'u6', 'u7', 'u5', 'u9'] }
+        ],
+        selectedUserId: null
+      },
+      sports: saved?.sports || {
+        gameType: '슐런',
+        ruleType: '팀 점수 합계제',
+        teamCount: 2,
+        excludedIds: [],
+        teams: []
+      },
+      karaoke: saved?.karaoke || {
+        maleSongs: ['사랑은 늘 도망가 - 임영웅', '무조건 - 박상철', '붉은 노을 - 이문세', '아모르 파티 - 김연자', '찐이야 - 영탁'],
+        femaleSongs: ['밤양갱 - 비비', '어머나 - 장윤정', '초혼 - 장윤정', '좋은 날 - 아이유', '나는 반딧불 - 황가람'],
+        excludedIds: [],
+        pickCounts: {},
+        pickMode: saved?.karaoke?.pickMode || 'pinball',
+        isPicking: false,
+        rollingName: '',
+        rollingPhoto: '',
+        selectedSinger: null,
+        selectedSong: '',
+        teacherOrder: [],
+        ytQuery: '임영웅 사랑은 늘 도망가 노래방',
+        ytEmbedId: ''
+      },
+      musicListen: {
+        query: '잔잔한 동요 모음',
+        currentVideoId: ''
+      },
+      records: saved?.records || {
+        scope: 'user',
+        sport: 'shoolen',
+        shoolenMode: '10',
+        bowlingMode: 'normal',
+        period: 'weekly',
+        entries: [
+          { id: 'r1', scope: 'user', sport: 'shoolen', mode: '10', period: 'weekly', name: '성준호', score: 92, date: '2026-12-10' },
+          { id: 'r2', scope: 'user', sport: 'shoolen', mode: '10', period: 'weekly', name: '박경덕', score: 84, date: '2026-12-10' },
+          { id: 'r3', scope: 'user', sport: 'shoolen', mode: '10', period: 'weekly', name: '김윤하', score: 78, date: '2026-12-10' },
+          { id: 'r4', scope: 'user', sport: 'shoolen', mode: '20', period: 'weekly', name: '성준호', score: 175, date: '2026-12-10' },
+          { id: 'r5', scope: 'user', sport: 'shoolen', mode: '30', period: 'weekly', name: '성준호', score: 260, date: '2026-12-10' },
+          { id: 'r6', scope: 'user', sport: 'bowling', mode: 'normal', period: 'weekly', name: '하승빈', score: 198, date: '2026-12-09' },
+          { id: 'r7', scope: 'user', sport: 'bowling', mode: 'normal', period: 'weekly', name: '박수연', score: 165, date: '2026-12-09' }
+        ]
+      },
+      election: saved?.election || {
+        monthLabel: '12월',
+        candidateIds: ['u6', 'u1', 'u16', 'u13'],
+        ballots: ['u6', 'u1', 'u6', 'u16', 'u6', 'u13', 'u1', 'u6', 'u16', 'u6'],
+        revealedCount: 0,
+        winnerId: null,
+        mode: 'broadcast'
+      },
+      timer: {
+        label: '자유 활동 시간',
+        totalSeconds: 300,
+        remainingSeconds: 300,
+        running: false,
+        intervalId: null,
+        visible: false,
+        minimized: false
+      }
+    };
+
+    function saveState() {
+      try {
+        const toSave = {
+          highContrast: state.highContrast,
+          centerName: state.centerName,
+          centerLogo: state.centerLogo,
+          firebaseUrl: state.firebaseUrl,
+          users: state.users,
+          teachers: state.teachers,
+          programs: state.programs,
+          schedule: state.schedule,
+          attendanceHistory: state.attendanceHistory,
+          attendance: state.attendance,
+          planData: state.planData,
+          brushing: state.brushing,
+          dance: { songs: state.dance.songs },
+          art: { savedDrawings: state.art.savedDrawings },
+          baking: state.baking,
+          sports: state.sports,
+          karaoke: state.karaoke,
+          records: state.records,
+          election: state.election
+        };
+        localStorage.setItem('haetsal_center_state_v1', JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('haetsal_sync') : null;
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (!ev.data) return;
+        if (ev.data.type === 'BRUSHING_CALL') {
+          state.brushing = ev.data.payload;
+          announceBrushing(state.brushing.lastCalledName);
+          if (state.activeTab === 'brushing') renderCurrentTab();
+        } else if (ev.data.type === 'ELECTION_VOTE') {
+          state.election.ballots = ev.data.ballots;
+          if (state.activeTab === 'election') renderCurrentTab();
+        }
+      };
+    }
+
+    async function syncPushFirebase(path, data) {
+      if (!state.firebaseUrl) return;
+      const base = state.firebaseUrl.replace(/\/+$/, '');
+      try {
+        await fetch(`${base}/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const m = document.getElementById('app-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const m = document.getElementById('app-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function playChime(type = 'bell') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === 'fanfare'
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : type === 'drum'
+          ? [220, 260, 330]
+          : [659.25, 880, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'fanfare' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.13);
+          osc.stop(now + idx * 0.13 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = 0.95;
+        utter.pitch = 1.08;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    
+    function uploadCenterLogo(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.centerLogo = e.target.result;
+        saveState();
+        updateClockAndHeader();
+        showToast('원본 로고가 적용되었습니다!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateClockAndHeader() {
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dateStr = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+      const timeStr = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const el = document.getElementById('header-clock');
+      if (el) el.textContent = `${dateStr} · ${timeStr}`;
+
+      document.getElementById('header-center-name').textContent = state.centerName;
+      const logoImg = document.getElementById('header-logo-img');
+      const logoPh = document.getElementById('header-logo-placeholder');
+      if (logoImg && logoPh) {
+        if (state.centerLogo) { logoImg.src = state.centerLogo; logoImg.classList.remove('hidden'); logoPh.classList.add('hidden'); }
+        else { logoImg.classList.add('hidden'); logoPh.classList.remove('hidden'); }
+      }
+
+      const badge = document.getElementById('header-president-badge');
+      if (state.election.winnerId) {
+        const winner = state.users.find(u => u.id === state.election.winnerId);
+        if (winner) {
+          document.getElementById('header-president-img').src = winner.photo;
+          document.getElementById('header-president-text').textContent = `${state.election.monthLabel} 반장 ${winner.name}`;
+          badge.classList.remove('hidden');
+          badge.classList.add('inline-flex');
+        }
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getCurrentScheduledActivity() {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      for (const item of state.schedule) {
+        if (hhmm >= item.start && hhmm < item.end) return item;
+      }
+      return state.schedule[0] || { start: '09:00', end: '10:00', title: '자유 활동', programId: '' };
+    }
+
+    function getProgramPhoto(titleOrId) {
+      const found = state.programs.find(p => p.id === titleOrId || p.name === titleOrId || titleOrId.includes(p.name.replace('신나는 ', '').replace('창의 ', '')));
+      return found || { name: titleOrId, icon: '✨', photo: '' };
+    }
+
+    function toggleHighContrast() {
+      state.highContrast = !state.highContrast;
+      document.body.classList.toggle('high-contrast', state.highContrast);
+      document.getElementById('hc-label').textContent = state.highContrast ? '기본화면' : '고대비';
+      saveState();
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const next = typeof force === 'boolean' ? force : !isOpen;
+      if (next) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      renderCurrentTab();
+    }
+
+    function toggleTimerPanel(force) {
+      const wrap = document.getElementById('floating-timer-wrap');
+      const show = typeof force === 'boolean' ? force : wrap.classList.contains('hidden');
+      state.timer.visible = show;
+      wrap.classList.toggle('hidden', !show);
+      if (show) {
+        minimizeTimer(false);
+        renderTimerUI();
+      }
+    }
+
+    function minimizeTimer(min) {
+      state.timer.minimized = min;
+      document.getElementById('floating-timer-expanded').classList.toggle('hidden', min);
+      document.getElementById('floating-timer-pill').classList.toggle('hidden', !min);
+    }
+
+    function setTimerMinutes(min) {
+      clearInterval(state.timer.intervalId);
+      state.timer.running = false;
+      state.timer.totalSeconds = min * 60;
+      state.timer.remainingSeconds = min * 60;
+      renderTimerUI();
+    }
+
+    function applyCustomTimer() {
+      const val = parseInt(document.getElementById('timer-custom-min').value, 10);
+      if (!val || val < 1) { showToast('1분 이상의 숫자를 입력해 주세요.'); return; }
+      setTimerMinutes(val);
+    }
+
+    function toggleTimerRun() {
+      if (state.timer.running) {
+        clearInterval(state.timer.intervalId);
+        state.timer.running = false;
+      } else {
+        if (state.timer.remainingSeconds <= 0) state.timer.remainingSeconds = state.timer.totalSeconds;
+        state.timer.running = true;
+        state.timer.intervalId = setInterval(() => {
+          if (state.timer.remainingSeconds > 0) {
+            state.timer.remainingSeconds--;
+            renderTimerUI();
+          } else {
+            clearInterval(state.timer.intervalId);
+            state.timer.running = false;
+            renderTimerUI();
+            playChime('fanfare');
+            speakText(`${state.timer.label} 시간이 끝났습니다!`);
+            showToast(`⏰ ${state.timer.label} 종료!`);
+          }
+        }, 1000);
+      }
+      renderTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(state.timer.intervalId);
+      state.timer.running = false;
+      state.timer.remainingSeconds = state.timer.totalSeconds;
+      renderTimerUI();
+    }
+
+    function renderTimerUI() {
+      const s = state.timer.remainingSeconds;
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      const txt = `${mm}:${ss}`;
+      document.getElementById('timer-display-text').textContent = txt;
+      document.getElementById('timer-pill-time').textContent = txt;
+      document.getElementById('timer-pill-label').textContent = state.timer.label || '타이머';
+      document.getElementById('header-timer-mini').textContent = state.timer.running ? txt : '타이머';
+      document.getElementById('timer-status-text').textContent = state.timer.running ? '진행 중' : (s === 0 ? '완료!' : '대기 중');
+      const startBtn = document.getElementById('timer-start-btn');
+      if (startBtn) startBtn.textContent = state.timer.running ? '⏸ 일시정지' : '▶ 시작';
+
+      const circ = 326.72;
+      const ratio = state.timer.totalSeconds > 0 ? (state.timer.remainingSeconds / state.timer.totalSeconds) : 0;
+      const circle = document.getElementById('timer-ring-circle');
+      if (circle) circle.style.strokeDashoffset = String(circ * (1 - ratio));
+    }
+
+    const vkState = {
+      activeInput: null,
+      lang: 'ko',
+      shift: false,
+      CHO: ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
+      JUNG: ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'],
+      JONG: ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
+      JUNG_COMB: { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' },
+      JONG_COMB: { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' },
+      JONG_SPLIT: { 'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ'] }
+    };
+
+    const KO_ROWS = [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'],
+      ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],
+      ['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ','지움']
+    ];
+    const KO_SHIFT_MAP = { 'ㅂ':'ㅃ','ㅈ':'ㅉ','ㄷ':'ㄸ','ㄱ':'ㄲ','ㅅ':'ㅆ','ㅐ':'ㅒ','ㅔ':'ㅖ' };
+    const EN_ROWS = [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l'],
+      ['z','x','c','v','b','n','m','지움']
+    ];
+
+    document.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (t && ((t.tagName === 'INPUT' && ['text', 'search', 'number', 'url'].includes(t.type || 'text')) || t.tagName === 'TEXTAREA')) {
+        vkState.activeInput = t;
+        showVirtualKeyboard();
+      }
+    });
+
+    function showVirtualKeyboard() {
+      document.getElementById('virtual-keyboard').classList.remove('hidden-vk');
+      renderVirtualKeyboard();
+    }
+    function hideVirtualKeyboard() {
+      document.getElementById('virtual-keyboard').classList.add('hidden-vk');
+    }
+    function toggleVirtualKeyboardManual() {
+      const vk = document.getElementById('virtual-keyboard');
+      if (vk.classList.contains('hidden-vk')) showVirtualKeyboard();
+      else hideVirtualKeyboard();
+    }
+    function vkToggleLang() {
+      vkState.lang = vkState.lang === 'ko' ? 'en' : 'ko';
+      document.getElementById('vk-lang-btn').textContent = `한/영 (현재: ${vkState.lang === 'ko' ? '한글' : '영문'})`;
+      renderVirtualKeyboard();
+    }
+    function vkToggleShift() {
+      vkState.shift = !vkState.shift;
+      document.getElementById('vk-shift-btn').style.background = vkState.shift ? 'var(--accent-amber)' : 'var(--bg-card)';
+      renderVirtualKeyboard();
+    }
+
+    function renderVirtualKeyboard() {
+      const rowsEl = document.getElementById('vk-rows');
+      const rows = vkState.lang === 'ko' ? KO_ROWS : EN_ROWS;
+      let html = rows.map(row => `
+        <div class="flex justify-center gap-1 md:gap-1.5">
+          ${row.map(k => {
+            let label = k;
+            if (k !== '지움') {
+              if (vkState.lang === 'ko' && vkState.shift && KO_SHIFT_MAP[k]) label = KO_SHIFT_MAP[k];
+              if (vkState.lang === 'en' && vkState.shift) label = k.toUpperCase();
+            }
+            const isDel = k === '지움';
+            return `<button type="button" onmousedown="event.preventDefault()" onclick="vkPress('${label}')" class="vk-key ${isDel ? 'px-3 md:px-5 bg-rose-100 text-rose-800' : 'flex-1 max-w-[58px]'} h-10 md:h-12 rounded-xl border-2 font-bold text-base md:text-lg flex items-center justify-center" style="${isDel ? '' : 'background: var(--bg-card); border-color: var(--border-soft);'}">${isDel ? '⌫ 지움' : label}</button>`;
+          }).join('')}
+        </div>
+      `).join('');
+
+      html += `
+        <div class="flex justify-center gap-1.5 pt-1">
+          <button type="button" onmousedown="event.preventDefault()" onclick="vkPress(' ')" class="vk-key flex-1 max-w-md h-10 md:h-11 rounded-xl border-2 font-bold text-sm" style="background: var(--bg-card); border-color: var(--border-soft);">띄어쓰기 (Space)</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="vkPress('ENTER')" class="vk-key px-5 h-10 md:h-11 rounded-xl font-bold text-sm text-white" style="background: var(--accent-teal);">완료 ↵</button>
+        </div>
+      `;
+      rowsEl.innerHTML = html;
+    }
+
+    function isHangulSyllable(ch) {
+      if (!ch) return false;
+      const code = ch.charCodeAt(0);
+      return code >= 0xAC00 && code <= 0xD7A3;
+    }
+
+    function composeHangul(choIdx, jungIdx, jongIdx) {
+      return String.fromCharCode(0xAC00 + choIdx * 21 * 28 + jungIdx * 28 + jongIdx);
+    }
+
+    function vkPress(key) {
+      const inp = vkState.activeInput;
+      if (!inp) { showToast('입력할 칸을 먼저 터치해 주세요.'); return; }
+      if (key === 'ENTER') {
+        hideVirtualKeyboard();
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+
+      let val = inp.value || '';
+      if (key === '지움') {
+        if (val.length === 0) return;
+        const last = val.slice(-1);
+        if (isHangulSyllable(last)) {
+          const code = last.charCodeAt(0) - 0xAC00;
+          const cho = Math.floor(code / (21 * 28));
+          const jung = Math.floor((code % (21 * 28)) / 28);
+          const jong = code % 28;
+          if (jong > 0) {
+            const jongCh = vkState.JONG[jong];
+            if (vkState.JONG_SPLIT[jongCh]) {
+              const firstJongIdx = vkState.JONG.indexOf(vkState.JONG_SPLIT[jongCh][0]);
+              val = val.slice(0, -1) + composeHangul(cho, jung, firstJongIdx);
+            } else {
+              val = val.slice(0, -1) + composeHangul(cho, jung, 0);
+            }
+          } else {
+            val = val.slice(0, -1) + vkState.CHO[cho];
+          }
+        } else {
+          val = val.slice(0, -1);
+        }
+        inp.value = val;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+
+      if (vkState.lang === 'en' || key === ' ' || /[0-9]/.test(key)) {
+        inp.value = val + key;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+
+      const isCons = vkState.CHO.includes(key) || vkState.JONG.includes(key);
+      const isVowel = vkState.JUNG.includes(key);
+      const last = val.slice(-1);
+
+      if (isVowel) {
+        if (vkState.CHO.includes(last)) {
+          val = val.slice(0, -1) + composeHangul(vkState.CHO.indexOf(last), vkState.JUNG.indexOf(key), 0);
+        } else if (isHangulSyllable(last)) {
+          const code = last.charCodeAt(0) - 0xAC00;
+          const cho = Math.floor(code / (21 * 28));
+          const jung = Math.floor((code % (21 * 28)) / 28);
+          const jong = code % 28;
+          if (jong === 0) {
+            const comb = vkState.JUNG_COMB[vkState.JUNG[jung] + key];
+            if (comb) val = val.slice(0, -1) + composeHangul(cho, vkState.JUNG.indexOf(comb), 0);
+            else val += key;
+          } else {
+            const jongCh = vkState.JONG[jong];
+            if (vkState.JONG_SPLIT[jongCh]) {
+              const [j1, j2] = vkState.JONG_SPLIT[jongCh];
+              val = val.slice(0, -1) + composeHangul(cho, jung, vkState.JONG.indexOf(j1)) + composeHangul(vkState.CHO.indexOf(j2), vkState.JUNG.indexOf(key), 0);
+            } else if (vkState.CHO.includes(jongCh)) {
+              val = val.slice(0, -1) + composeHangul(cho, jung, 0) + composeHangul(vkState.CHO.indexOf(jongCh), vkState.JUNG.indexOf(key), 0);
+            } else val += key;
+          }
+        } else val += key;
+      } else if (isCons) {
+        if (isHangulSyllable(last)) {
+          const code = last.charCodeAt(0) - 0xAC00;
+          const cho = Math.floor(code / (21 * 28));
+          const jung = Math.floor((code % (21 * 28)) / 28);
+          const jong = code % 28;
+          if (jong === 0 && vkState.JONG.includes(key)) {
+            val = val.slice(0, -1) + composeHangul(cho, jung, vkState.JONG.indexOf(key));
+          } else if (jong > 0) {
+            const comb = vkState.JONG_COMB[vkState.JONG[jong] + key];
+            if (comb) val = val.slice(0, -1) + composeHangul(cho, jung, vkState.JONG.indexOf(comb));
+            else val += key;
+          } else val += key;
+        } else val += key;
+      }
+
+      inp.value = val;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function renderCurrentTab() {
+      const main = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'home': renderHome(main); break;
+        case 'plan': renderPlan(main); break;
+        case 'closing': renderClosing(main); break;
+        case 'attendance': renderAttendance(main); break;
+        case 'brushing': renderBrushing(main); break;
+        case 'dance': renderDance(main); break;
+        case 'art': renderArt(main); break;
+        case 'baking': renderBaking(main); break;
+        case 'sports': renderSports(main); break;
+        case 'karaoke': renderKaraoke(main); break;
+        case 'music': renderMusic(main); break;
+        case 'records': renderRecords(main); break;
+        case 'election': renderElection(main); break;
+        case 'settings': renderSettings(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    function renderHome(el) {
+      const current = getCurrentScheduledActivity();
+      const prog = getProgramPhoto(current.programId || current.title);
+      const attendedCount = state.users.filter(u => state.attendance[u.id]).length;
+      const president = state.election.winnerId ? state.users.find(u => u.id === state.election.winnerId) : null;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-4 md:p-5 flex flex-col md:flex-row items-center gap-4 shrink-0" style="background: linear-gradient(135deg, var(--bg-soft) 0%, var(--bg-card) 100%);">
+            <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-4 flex items-center justify-center shrink-0 text-6xl" style="border-color: var(--accent-amber); background: var(--bg-card);">
+              ${prog.photo ? `<img src="${prog.photo}" class="w-full h-full object-cover" alt="${current.title}" />` : prog.icon}
+            </div>
+            <div class="flex-1 text-center md:text-left space-y-2">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-sm font-bold" style="background: var(--accent-teal); color: #fff;">
+                <span>⏰ 지금 진행 중인 활동 (${current.start} ~ ${current.end})</span>
+              </div>
+              <h2 class="font-title text-2xl md:text-4xl">${current.title}</h2>
+              <p class="text-base md:text-lg" style="color: var(--text-sub);">오늘도 친구들과 함께 즐겁고 안전하게 활동해요!</p>
+              <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2.5">
+                <button onclick="switchTab('attendance')" class="hc-btn-primary px-5 py-2.5 rounded-2xl font-bold text-white" style="background: var(--accent-teal);">✅ 출석 확인 (${attendedCount}/${state.users.length}명)</button>
+                <button onclick="switchTab('brushing')" class="px-5 py-2.5 rounded-2xl border-2 font-bold" style="background: var(--bg-mint); border-color: var(--border-soft);">🪥 양치 호출 바로가기</button>
+                <button onclick="toggleTimerPanel(true)" class="px-5 py-2.5 rounded-2xl border-2 font-bold" style="background: var(--bg-peach); border-color: var(--border-soft);">⏱️ 타이머 켜기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 flex-1 min-h-0">
+            <div class="lg:col-span-2 card-ui p-4 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-title text-2xl">📋 오늘의 하루 시간표</h3>
+                <button onclick="switchTab('settings')" class="text-sm font-bold px-3 py-1.5 rounded-xl border" style="border-color: var(--border-soft);">시간표 수정</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 content-start">
+                ${state.schedule.map(item => {
+                  const isNow = item.start === current.start && item.end === current.end;
+                  const p = getProgramPhoto(item.programId || item.title);
+                  return `
+                    <div class="flex items-center gap-2.5 p-2 rounded-xl border-2 ${isNow ? 'ring-2 ring-teal-400' : ''}" style="background: ${isNow ? 'var(--bg-mint)' : 'var(--bg-card)'}; border-color: var(--border-soft);">
+                      <div class="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center text-2xl shrink-0 border" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                        ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-bold text-base md:text-lg truncate">${item.title}</div>
+                        <div class="text-sm" style="color: var(--text-sub);">${item.start} ~ ${item.end}</div>
+                      </div>
+                      ${isNow ? `<span class="px-3 py-1 rounded-full text-xs font-bold text-white shrink-0" style="background: var(--accent-teal);">진행 중</span>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3 min-h-0">
+              <div class="card-ui p-5" style="background: var(--bg-peach);">
+                <h3 class="font-title text-xl mb-3">🍱 오늘 점심 뭐 먹지?</h3>
+                <div class="grid grid-cols-2 gap-2">
+                  ${state.planData.todayMenu.slice(0, 6).map(m => {
+                    const v = getFoodVisual(m);
+                    const photo = state.planData.mealPhotos?.[m];
+                    return `<div class="p-2 rounded-xl border flex items-center gap-2 bg-white" style="border-color: var(--border-soft);">
+                      ${photo ? `<img src="${photo}" alt="${m}" class="w-9 h-9 rounded-lg object-cover shrink-0 border" />` : `<span class="text-xl w-9 h-9 flex items-center justify-center shrink-0">${v.emoji}</span>`}
+                      <span class="font-bold text-sm truncate">${m}</span>
+                    </div>`;
+                  }).join('')}
+                </div>
+                <button onclick="switchTab('plan'); setPlanMode('meal','today');" class="w-full mt-3 py-2 rounded-xl border-2 font-bold text-sm bg-white" style="border-color: var(--border-soft);">식단표 자세히 보기 →</button>
+              </div>
+
+              <div class="card-ui p-5" style="background: var(--bg-lav);">
+                <h3 class="font-title text-xl mb-2">👑 이달의 반장</h3>
+                ${president ? `
+                  <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border" style="border-color: var(--border-soft);">
+                    <img src="${president.photo}" class="w-14 h-14 rounded-2xl object-cover border" />
+                    <div>
+                      <div class="text-xs font-bold" style="color: var(--text-sub);">${state.election.monthLabel} 반장</div>
+                      <div class="font-title text-xl">${president.name}</div>
+                    </div>
+                  </div>
+                ` : `<p class="text-sm mb-3" style="color: var(--text-sub);">아직 ${state.election.monthLabel} 반장 선거 개표 전이에요.</p>
+                <button onclick="switchTab('election')" class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background: #7C3AED;">🗳️ 반장 선거 하러가기</button>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setPlanMode(viewMode, period) {
+      if (viewMode) state.planData.viewMode = viewMode;
+      if (period) state.planData.period = period;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function uploadPlanImage(type, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (type === 'plan') state.planData.monthlyPlanImage = e.target.result;
+        else state.planData.monthlyMealImage = e.target.result;
+        saveState();
+        renderCurrentTab();
+        showToast('월간 이미지가 등록되었습니다!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyParsedMealText() {
+      const raw = document.getElementById('meal-parse-input').value.trim();
+      if (!raw) return;
+      const items = raw.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+      state.planData.todayMenu = items;
+      saveState();
+      renderCurrentTab();
+      showToast('인터넷에서 실제 음식 사진을 불러오는 중...');
+      loadAllMealPhotos(true);
+    }
+
+    function renderPlan(el) {
+      const { viewMode, period } = state.planData;
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">📅 프로그램 계획표 & 식단표</h2>
+              <p class="text-sm" style="color: var(--text-sub);">오늘·이번주·이번달 활동과 맛있는 식단을 사진으로 한눈에 보아요.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPlanMode('program', '${period}')" class="px-4 py-2 rounded-xl font-bold border-2 ${viewMode==='program' ? 'hc-btn-primary text-white' : ''}" style="${viewMode==='program' ? 'background: var(--accent-teal); border-color: var(--accent-teal-dark);' : 'background: var(--bg-soft); border-color: var(--border-soft);'}">📋 프로그램</button>
+              <button onclick="setPlanMode('meal', '${period}')" class="px-4 py-2 rounded-xl font-bold border-2 ${viewMode==='meal' ? 'hc-btn-primary text-white' : ''}" style="${viewMode==='meal' ? 'background: var(--accent-coral); border-color: var(--accent-coral);' : 'background: var(--bg-soft); border-color: var(--border-soft);'}">🍱 식단표</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            ${[['today','오늘 뭐해요? / 뭐먹지?'],['week','이번주 보기'],['month','월간 이미지 · 편집']].map(([k, label]) => `
+              <button onclick="setPlanMode('${viewMode}','${k}')" class="px-4 py-2.5 rounded-2xl border-2 font-bold text-sm md:text-base ${period===k ? 'ring-2 ring-amber-400' : ''}" style="background: ${period===k ? 'var(--bg-soft)' : 'var(--bg-card)'}; border-color: var(--border-soft);">${label}</button>
+            `).join('')}
+          </div>
+
+          ${viewMode === 'program' ? renderProgramPlanBody(period) : renderMealPlanBody(period)}
+        </div>
+      `;
+    }
+
+    function renderProgramPlanBody(period) {
+      if (period === 'today') {
+        const am = getProgramPhoto(state.planData.todayMorning);
+        const pm = getProgramPhoto(state.planData.todayAfternoon);
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${[['오전 프로그램', am, 'todayMorning'], ['오후 프로그램', pm, 'todayAfternoon']].map(([label, p, field]) => `
+              <div class="card-ui p-6 text-center space-y-4">
+                <span class="inline-block px-4 py-1 rounded-full font-bold text-sm" style="background: var(--bg-mint);">${label}</span>
+                <div class="w-40 h-40 mx-auto rounded-3xl overflow-hidden border-4 flex items-center justify-center text-7xl" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                  ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
+                </div>
+                <h3 class="font-title text-3xl">${p.name}</h3>
+                <select onchange="state.planData['${field}']=this.value; saveState(); renderCurrentTab();" class="px-3 py-2 rounded-xl border-2 text-sm font-bold" style="border-color: var(--border-soft);">
+                  ${state.programs.map(pr => `<option value="${pr.name}" ${pr.name === p.name ? 'selected' : ''}>${pr.icon} ${pr.name}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      if (period === 'week') {
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${Object.entries(state.planData.weeklyPlans).map(([day, obj]) => {
+              const am = getProgramPhoto(obj.am);
+              const pm = getProgramPhoto(obj.pm);
+              return `
+                <div class="card-ui p-4 space-y-3">
+                  <div class="font-title text-xl text-center py-1 rounded-xl" style="background: var(--bg-soft);">${day}요일</div>
+                  <div class="p-3 rounded-2xl border text-center" style="border-color: var(--border-soft);">
+                    <div class="text-xs font-bold mb-1" style="color: var(--text-sub);">오전</div>
+                    <div class="text-3xl mb-1">${am.photo ? `<img src="${am.photo}" class="w-14 h-14 mx-auto rounded-xl object-cover" />` : am.icon}</div>
+                    <div class="font-bold text-sm">${am.name}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl border text-center" style="border-color: var(--border-soft);">
+                    <div class="text-xs font-bold mb-1" style="color: var(--text-sub);">오후</div>
+                    <div class="text-3xl mb-1">${pm.photo ? `<img src="${pm.photo}" class="w-14 h-14 mx-auto rounded-xl object-cover" />` : pm.icon}</div>
+                    <div class="font-bold text-sm">${pm.name}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      return `
+        <div class="card-ui p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-title text-xl">🖼️ 월간 프로그램 계획표 이미지 올리기</h3>
+            <label class="hc-btn-primary px-4 py-2.5 rounded-xl font-bold text-white cursor-pointer" style="background: var(--accent-teal);">
+              📁 이미지 파일 선택
+              <input type="file" accept="image/*" class="hidden" onchange="uploadPlanImage('plan', this)" />
+            </label>
+          </div>
+          ${state.planData.monthlyPlanImage
+            ? `<img src="${state.planData.monthlyPlanImage}" class="w-full max-h-[420px] object-contain rounded-2xl border" style="border-color: var(--border-soft);" />`
+            : `<div class="p-12 text-center rounded-2xl border-2 border-dashed" style="border-color: var(--border-soft); color: var(--text-sub);">매월 센터 주간/월간 계획표 이미지를 올리면 여기에 크게 표시됩니다.</div>`}
+        </div>
+      `;
+    }
+
+    function renderMealPlanBody(period) {
+      if (period === 'today') {
+        return `
+          <div class="card-ui p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-title text-2xl">🍱 오늘의 맛있는 점심 메뉴</h3>
+              <span class="text-sm font-bold" style="color: var(--text-sub);">메뉴 이름에 맞춰 음식 그림이 자동으로 표시돼요</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              ${state.planData.todayMenu.map(menu => {
+                const v = getFoodVisual(menu);
+                const photo = state.planData.mealPhotos?.[menu];
+                return `
+                  <div class="p-3 rounded-2xl border-2 text-center space-y-2 bg-white" style="border-color: var(--border-soft);">
+                    <div class="w-full aspect-square rounded-xl overflow-hidden flex items-center justify-center" style="background: ${v.bg};">
+                      ${photo ? `<img src="${photo}" alt="${menu}" class="w-full h-full object-cover" />` : `<span class="text-5xl">${v.emoji}</span>`}
+                    </div>
+                    <div class="font-title text-lg truncate">${menu}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="pt-3 border-t flex flex-col sm:flex-row gap-2" style="border-color: var(--border-soft);">
+              <input id="meal-parse-input" type="text" value="${state.planData.todayMenu.join(', ')}" class="flex-1 px-4 py-2.5 rounded-xl border-2 text-base" style="border-color: var(--border-soft);" placeholder="메뉴를 쉼표(,)로 구분해 입력 (예: 현미밥, 미역국, 불고기)" />
+              <button onclick="applyParsedMealText()" class="hc-btn-primary px-5 py-2.5 rounded-xl font-bold text-white shrink-0" style="background: var(--accent-coral);">메뉴 이미지 자동 반영</button>
+            </div>
+          </div>
+        `;
+      }
+      if (period === 'week') {
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${Object.entries(state.planData.weeklyMeals).map(([day, list]) => `
+              <div class="card-ui p-4 space-y-2.5">
+                <div class="font-title text-xl text-center py-1 rounded-xl" style="background: var(--bg-peach);">${day}요일</div>
+                ${list.map(m => {
+                  const v = getFoodVisual(m);
+                  const photo = state.planData.mealPhotos?.[m];
+                  return `<div class="p-2 rounded-xl border flex items-center gap-2 bg-white" style="border-color: var(--border-soft);">
+                    ${photo ? `<img src="${photo}" alt="${m}" class="w-8 h-8 rounded-lg object-cover shrink-0" />` : `<span class="text-2xl w-8 h-8 flex items-center justify-center shrink-0">${v.emoji}</span>`}
+                    <span class="font-bold text-sm truncate">${m}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      return `
+        <div class="card-ui p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-title text-xl">🖼️ 월간 식단표 이미지 올리기</h3>
+            <label class="hc-btn-primary px-4 py-2.5 rounded-xl font-bold text-white cursor-pointer" style="background: var(--accent-coral);">
+              📁 식단표 이미지 선택
+              <input type="file" accept="image/*" class="hidden" onchange="uploadPlanImage('meal', this)" />
+            </label>
+          </div>
+          ${state.planData.monthlyMealImage
+            ? `<img src="${state.planData.monthlyMealImage}" class="w-full max-h-[420px] object-contain rounded-2xl border" style="border-color: var(--border-soft);" />`
+            : `<div class="p-12 text-center rounded-2xl border-2 border-dashed" style="border-color: var(--border-soft); color: var(--text-sub);">월간 식단표 이미지를 올리면 크게 확인할 수 있습니다.</div>`}
+        </div>
+      `;
+    }
+
+    function renderClosing(el) {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const todayLabel = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+      const tomorrowLabel = `${tomorrow.getMonth() + 1}월 ${tomorrow.getDate()}일 ${days[tomorrow.getDay()]}요일`;
+
+      const tAm = getProgramPhoto(state.planData.todayMorning);
+      const tPm = getProgramPhoto(state.planData.todayAfternoon);
+      const nAm = getProgramPhoto(state.planData.tomorrowMorning);
+      const nPm = getProgramPhoto(state.planData.tomorrowAfternoon);
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-6 text-center" style="background: linear-gradient(135deg, var(--bg-lav) 0%, var(--bg-soft) 100%);">
+            <div class="text-4xl mb-2">🌙</div>
+            <h2 class="font-title text-3xl md:text-4xl">오늘 하루도 수고했어요! (종례)</h2>
+            <p class="text-lg font-bold mt-1" style="color: var(--text-sub);">오늘은 <span style="color: var(--accent-teal-dark);">${todayLabel}</span> 입니다.</p>
+            <button onclick="speakText('오늘 ${todayLabel} 오전에는 ${tAm.name}, 오후에는 ${tPm.name} 활동을 했어요. 내일 ${tomorrowLabel}에는 ${nAm.name}과 ${nPm.name}을 할 예정이에요. 모두 수고했어요!')" class="mt-3 px-5 py-2.5 rounded-2xl font-bold text-white hc-btn-primary" style="background: var(--accent-teal);">🔊 종례 내용 읽어주기</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="card-ui p-5 space-y-4">
+              <div class="font-title text-2xl text-center py-2 rounded-2xl" style="background: var(--bg-mint);">오늘 (${todayLabel}) 한 일</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${[['오전 활동', tAm], ['오후 활동', tPm]].map(([part, p]) => `
+                  <div class="p-4 rounded-2xl border-2 text-center space-y-2" style="border-color: var(--border-soft);">
+                    <div class="text-xs font-bold" style="color: var(--text-sub);">${part}</div>
+                    <div class="w-24 h-24 mx-auto rounded-2xl overflow-hidden border flex items-center justify-center text-5xl" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                      ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
+                    </div>
+                    <div class="font-title text-xl">${p.name}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card-ui p-5 space-y-4">
+              <div class="font-title text-2xl text-center py-2 rounded-2xl" style="background: var(--bg-peach);">내일 (${tomorrowLabel}) 할 일</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${[['내일 오전', nAm, 'tomorrowMorning'], ['내일 오후', nPm, 'tomorrowAfternoon']].map(([part, p, field]) => `
+                  <div class="p-4 rounded-2xl border-2 text-center space-y-2" style="border-color: var(--border-soft);">
+                    <div class="text-xs font-bold" style="color: var(--text-sub);">${part}</div>
+                    <div class="w-24 h-24 mx-auto rounded-2xl overflow-hidden border flex items-center justify-center text-5xl" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                      ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
+                    </div>
+                    <div class="font-title text-xl">${p.name}</div>
+                    <select onchange="state.planData['${field}']=this.value; saveState(); renderCurrentTab();" class="w-full px-2 py-1 rounded-xl border text-xs font-bold" style="border-color: var(--border-soft);">
+                      ${state.programs.map(pr => `<option value="${pr.name}" ${pr.name === p.name ? 'selected' : ''}>${pr.name}</option>`).join('')}
+                    </select>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getDayAttendanceMap(dateStr) {
+      if (!state.attendanceHistory) state.attendanceHistory = {};
+      if (!state.attendanceHistory[dateStr]) {
+        state.attendanceHistory[dateStr] = (dateStr === new Date().toISOString().slice(0, 10)) ? { ...state.attendance } : {};
+      }
+      return state.attendanceHistory[dateStr];
+    }
+
+    function changeAttendanceDate(dateStr) {
+      if (!dateStr) return;
+      state.attendanceDate = dateStr;
+      state.attendance = { ...getDayAttendanceMap(dateStr) };
+      renderCurrentTab();
+    }
+
+    function toggleAttendance(userId) {
+      const d = state.attendanceDate || new Date().toISOString().slice(0, 10);
+      const dayMap = getDayAttendanceMap(d);
+      dayMap[userId] = !dayMap[userId];
+      state.attendance = { ...dayMap };
+      saveState();
+      if (dayMap[userId]) {
+        const u = state.users.find(x => x.id === userId);
+        playChime('bell');
+        showToast(`${u.name}님 반가워요! 출석 완료 ✅`);
+      }
+      renderCurrentTab();
+    }
+
+    function setAllAttendance(val) {
+      const d = state.attendanceDate || new Date().toISOString().slice(0, 10);
+      const dayMap = getDayAttendanceMap(d);
+      state.users.forEach(u => { dayMap[u.id] = val; });
+      state.attendance = { ...dayMap };
+      saveState();
+      renderCurrentTab();
+    }
+
+    function exportAttendanceCSV() {
+      const d = state.attendanceDate || new Date().toISOString().slice(0, 10);
+      const dates = Object.keys(state.attendanceHistory || {}).sort();
+      if (!dates.includes(d)) dates.push(d);
+      const rows = [['날짜', '이름', '성별', '출석여부']];
+      dates.forEach(dt => {
+        const map = state.attendanceHistory?.[dt] || (dt === d ? state.attendance : {});
+        state.users.forEach(u => {
+          rows.push([dt, u.name, u.gender === 'M' ? '남' : '여', map[u.id] ? '출석' : '미확인']);
+        });
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `희망아카데미_출석데이터_${d}.csv`;
+      a.click();
+      showToast('엑셀(CSV) 출석 데이터 파일이 저장되었습니다!');
+    }
+
+    function renderAttendance(el) {
+      const total = state.users.length;
+      const present = state.users.filter(u => state.attendance[u.id]).length;
+      const waiting = total - present;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">✅ 오늘 누가 왔을까요?</h2>
+              <p class="text-sm md:text-base" style="color: var(--text-sub);">내 사진을 톡! 누르면 출석으로 바뀌어요.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="px-4 py-2 rounded-2xl border-2 text-center" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                <div class="text-xs font-bold" style="color: var(--text-sub);">전체</div>
+                <div class="font-title text-xl">${total}명</div>
+              </div>
+              <div class="px-4 py-2 rounded-2xl border-2 text-center" style="background: var(--bg-mint); border-color: var(--accent-teal);">
+                <div class="text-xs font-bold" style="color: var(--accent-teal-dark);">출석</div>
+                <div class="font-title text-xl" style="color: var(--accent-teal-dark);">${present}명</div>
+              </div>
+              <div class="px-4 py-2 rounded-2xl border-2 text-center" style="background: var(--bg-peach); border-color: var(--border-soft);">
+                <div class="text-xs font-bold" style="color: var(--text-sub);">미확인</div>
+                <div class="font-title text-xl">${waiting}명</div>
+              </div>
+              <input type="date" value="${state.attendanceDate}" onchange="changeAttendanceDate(this.value)" class="px-3 py-2 rounded-xl border-2 text-sm font-bold" style="border-color: var(--border-soft);" />
+              <button onclick="setAllAttendance(true)" class="px-3 py-2 rounded-xl border-2 text-sm font-bold" style="background: var(--bg-card); border-color: var(--border-soft);">모두 출석</button>
+              <button onclick="setAllAttendance(false)" class="px-3 py-2 rounded-xl border-2 text-sm font-bold" style="background: var(--bg-card); border-color: var(--border-soft);">초기화</button>
+              <button onclick="exportAttendanceCSV()" class="hc-btn-primary px-3.5 py-2 rounded-xl text-sm font-bold text-white" style="background: var(--accent-teal);">📥 엑셀(CSV) 저장</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 flex-1 min-h-0 content-start">
+            ${state.users.map(u => {
+              const ok = !!state.attendance[u.id];
+              return `
+                <button onclick="toggleAttendance('${u.id}')" class="card-ui p-3 flex flex-col items-center gap-2 transition-transform active:scale-95 ${ok ? 'ring-4 ring-emerald-400' : ''}" style="background: ${ok ? 'var(--bg-mint)' : 'var(--bg-card)'};">
+                  <div class="w-full aspect-square rounded-xl overflow-hidden border-2 relative" style="border-color: ${ok ? 'var(--accent-teal)' : 'var(--border-soft)'};">
+                    <img src="${u.photo}" alt="${u.name}" class="w-full h-full object-cover" />
+                    ${ok ? `<div class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow">✓</div>` : ''}
+                  </div>
+                  <div class="font-title text-lg">${u.name}</div>
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}">
+                    ${ok ? '출석 완료' : '미확인'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    
+    let brushingDrawTimer = null;
+    function animateBrushingDraw() {
+      let step = 0;
+      clearInterval(brushingDrawTimer);
+      showToast('🎲 남·여 양치 순서를 공정하게 섞는 중...');
+      brushingDrawTimer = setInterval(() => {
+        initBrushingOrders(true);
+        step++;
+        if (step % 2 === 1) playChime('drum');
+        renderCurrentTab();
+        if (step >= 8) {
+          clearInterval(brushingDrawTimer);
+          playChime('fanfare');
+          showToast('✨ 오늘의 양치 순서 뽑기 완료!');
+        }
+      }, 130);
+    }
+
+    function initBrushingOrders(forceShuffle = false) {
+      const females = state.users.filter(u => u.gender === 'F').map(u => u.id);
+      const males = state.users.filter(u => u.gender === 'M').map(u => u.id);
+      if (forceShuffle || state.brushing.femaleOrder.length === 0) {
+        state.brushing.femaleOrder = shuffleArray(females);
+        state.brushing.maleOrder = shuffleArray(males);
+        state.brushing.currentIndex = 0;
+        state.brushing.activeGroup = state.brushing.firstGroup;
+        saveState();
+      }
+    }
+
+    function setBrushingFirstGroup(g) {
+      state.brushing.firstGroup = g;
+      state.brushing.activeGroup = g;
+      state.brushing.currentIndex = 0;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function announceBrushing(name) {
+      if (!name) return;
+      playChime('bell');
+      setTimeout(() => {
+        speakText(`${name}님 양치하실 시간입니다~ 양치하러 와주세요~`);
+      }, 450);
+    }
+
+    function callBrushing(action) {
+      initBrushingOrders(false);
+      const order = state.brushing.activeGroup === 'F' ? state.brushing.femaleOrder : state.brushing.maleOrder;
+      if (action === 'next') {
+        if (state.brushing.currentIndex + 1 < order.length) {
+          state.brushing.currentIndex++;
+        } else {
+          const nextGroup = state.brushing.activeGroup === 'F' ? 'M' : 'F';
+          state.brushing.activeGroup = nextGroup;
+          state.brushing.currentIndex = 0;
+          showToast(`${nextGroup === 'F' ? '여자' : '남자'} 그룹 순서로 넘어갑니다!`);
+        }
+      }
+      const activeList = state.brushing.activeGroup === 'F' ? state.brushing.femaleOrder : state.brushing.maleOrder;
+      const uid = activeList[state.brushing.currentIndex];
+      const user = state.users.find(u => u.id === uid);
+      if (user) {
+        state.brushing.lastCalledName = user.name;
+        saveState();
+        announceBrushing(user.name);
+        if (bc) bc.postMessage({ type: 'BRUSHING_CALL', payload: state.brushing });
+        syncPushFirebase('brushing', state.brushing);
+      }
+      renderCurrentTab();
+    }
+
+    function renderBrushing(el) {
+      initBrushingOrders(false);
+      const activeList = state.brushing.activeGroup === 'F' ? state.brushing.femaleOrder : state.brushing.maleOrder;
+      const currentUid = activeList[state.brushing.currentIndex];
+      const currentUser = state.users.find(u => u.id === currentUid);
+
+      if (state.brushing.phoneMode) {
+        el.innerHTML = `
+          <div class="max-w-md mx-auto space-y-4">
+            <div class="card-ui p-5 text-center space-y-4" style="background: var(--bg-mint);">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-lg">📱 화장실 휴대폰 호출기</span>
+                <button onclick="state.brushing.phoneMode=false; renderCurrentTab();" class="px-3 py-1 rounded-xl border text-xs font-bold bg-white">전자칠판 화면으로</button>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border-2 space-y-2" style="border-color: var(--border-soft);">
+                <div class="text-sm font-bold" style="color: var(--text-sub);">현재 순서 (${state.brushing.activeGroup === 'F' ? '👩 여자 그룹' : '👨 남자 그룹'} ${state.brushing.currentIndex + 1}번)</div>
+                ${currentUser ? `
+                  <img src="${currentUser.photo}" class="w-32 h-32 mx-auto rounded-3xl object-cover border-4" style="border-color: var(--accent-teal);" />
+                  <div class="font-title text-4xl">${currentUser.name}</div>
+                ` : ''}
+              </div>
+              <div class="grid grid-cols-1 gap-3">
+                <button onclick="callBrushing('recall')" class="py-5 rounded-2xl text-2xl font-title text-white shadow-lg" style="background: var(--accent-amber);">🔔 현재 순서 다시 호출</button>
+                <button onclick="callBrushing('next')" class="hc-btn-primary py-5 rounded-2xl text-2xl font-title text-white shadow-lg" style="background: var(--accent-teal);">➡️ 다음 친구 호출</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const renderGroupList = (groupKey, title, bgStyle) => {
+        const list = groupKey === 'F' ? state.brushing.femaleOrder : state.brushing.maleOrder;
+        const isCurrentGroup = state.brushing.activeGroup === groupKey;
+        return `
+          <div class="card-ui p-4 space-y-3" style="background: ${bgStyle};">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-xl">${title} (${list.length}명)</h3>
+              ${isCurrentGroup ? `<span class="px-3 py-1 rounded-full text-xs font-bold text-white" style="background: var(--accent-teal);">진행 중</span>` : ''}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${list.map((uid, idx) => {
+                const u = state.users.find(x => x.id === uid);
+                if (!u) return '';
+                const isNow = isCurrentGroup && idx === state.brushing.currentIndex;
+                const isDone = isCurrentGroup && idx < state.brushing.currentIndex;
+                return `
+                  <div class="p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1.5 bg-white ${isNow ? 'ring-4 ring-teal-400 scale-[1.03]' : ''} ${isDone ? 'opacity-50' : ''}" style="border-color: ${isNow ? 'var(--accent-teal)' : 'var(--border-soft)'};">
+                    <div class="w-full flex items-center justify-between text-xs font-bold">
+                      <span class="px-2 py-0.5 rounded-full ${idx===0 ? 'bg-amber-400 text-white' : 'bg-gray-100'}">${idx + 1}번</span>
+                      ${isNow ? `<span class="text-teal-600">호출 중</span>` : ''}
+                    </div>
+                    <img src="${u.photo}" class="w-16 h-16 rounded-2xl object-cover border" />
+                    <div class="font-title text-base">${u.name}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">🪥 양치 순서 & 실시간 호출</h2>
+              <p class="text-sm" style="color: var(--text-sub);">남자·여자 그룹을 분리해 매일 무작위 순서를 뽑고 음성으로 호출합니다.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setBrushingFirstGroup('F')" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm ${state.brushing.firstGroup==='F' ? 'bg-rose-500 text-white border-rose-600' : 'bg-white'}" style="${state.brushing.firstGroup==='F' ? '' : 'border-color: var(--border-soft);'}">👩 여자 먼저</button>
+              <button onclick="setBrushingFirstGroup('M')" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm ${state.brushing.firstGroup==='M' ? 'bg-sky-500 text-white border-sky-600' : 'bg-white'}" style="${state.brushing.firstGroup==='M' ? '' : 'border-color: var(--border-soft);'}">👨 남자 먼저</button>
+              <button onclick="animateBrushingDraw()" class="px-4 py-2 rounded-xl border-2 font-bold text-sm" style="background: var(--bg-soft); border-color: var(--border-soft);">🎲 오늘 순서 새로 뽑기</button>
+              <button onclick="state.brushing.phoneMode=true; renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm" style="background: var(--bg-mint); border-color: var(--border-soft);">📱 휴대폰 호출 화면</button>
+            </div>
+          </div>
+
+          <div class="card-ui p-6 flex flex-col md:flex-row items-center justify-between gap-6" style="background: linear-gradient(135deg, var(--bg-mint) 0%, var(--bg-card) 100%);">
+            <div class="flex items-center gap-5">
+              ${currentUser ? `<img src="${currentUser.photo}" class="w-28 h-28 md:w-36 md:h-36 rounded-3xl object-cover border-4 shadow-md" style="border-color: var(--accent-teal);" />` : ''}
+              <div>
+                <div class="text-sm font-bold px-3 py-1 rounded-full inline-block mb-1" style="background: var(--bg-soft);">
+                  ${state.brushing.activeGroup === 'F' ? '👩 여자 그룹' : '👨 남자 그룹'} · ${state.brushing.currentIndex + 1}번째 순서
+                </div>
+                <h3 class="font-title text-2xl md:text-4xl">${currentUser ? `${currentUser.name}님` : '대기 중'}</h3>
+                <p class="text-base md:text-xl font-bold mt-1" style="color: var(--accent-teal-dark);">"양치하실 시간입니다~ 양치하러 와주세요~"</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 w-full md:w-auto">
+              <button onclick="callBrushing('recall')" class="flex-1 md:flex-none px-6 py-4 rounded-2xl font-title text-xl text-white shadow" style="background: var(--accent-amber);">🔔 호출 / 재호출</button>
+              <button onclick="callBrushing('next')" class="hc-btn-primary flex-1 md:flex-none px-6 py-4 rounded-2xl font-title text-xl text-white shadow" style="background: var(--accent-teal);">➡️ 다음 호출</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${state.brushing.firstGroup === 'F'
+              ? renderGroupList('F', '👩 여자 그룹 (1순위)', 'var(--bg-peach)') + renderGroupList('M', '👨 남자 그룹 (2순위)', 'var(--bg-card)')
+              : renderGroupList('M', '👨 남자 그룹 (1순위)', 'var(--bg-mint)') + renderGroupList('F', '👩 여자 그룹 (2순위)', 'var(--bg-card)')}
+          </div>
+        </div>
+      `;
+    }
+
+    let danceAudio = new Audio();
+    danceAudio.addEventListener('ended', () => { danceNext(); });
+
+    async function fetchAlbumCover(artist, title) {
+      try {
+        const q = encodeURIComponent(`${artist} ${title}`.trim());
+        const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=1`);
+        const data = await res.json();
+        if (data.results && data.results[0]) {
+          return data.results[0].artworkUrl100.replace('100x100', '300x300');
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    async function handleDanceUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      showToast('노래와 앨범 썸네일을 불러오는 중...');
+      for (const file of files) {
+        const rawName = file.name.replace(/\.[^.]+$/, '');
+        const parts = rawName.split('-').map(s => s.trim());
+        const artist = parts.length > 1 ? parts[0] : '댄스 음악';
+        const title = parts.length > 1 ? parts.slice(1).join(' ') : rawName;
+        const cover = await fetchAlbumCover(artist, title);
+        const audioUrl = URL.createObjectURL(file);
+        state.dance.songs.push({ id: 'd_' + Date.now() + Math.random(), artist, title, cover, audioUrl });
+      }
+      saveState();
+      renderCurrentTab();
+      showToast(`${files.length}곡 추가 완료!`);
+    }
+
+    async function refreshAllDanceCovers() {
+      showToast('인터넷에서 앨범 썸네일을 찾는 중...');
+      for (const s of state.dance.songs) {
+        if (!s.cover) {
+          s.cover = await fetchAlbumCover(s.artist, s.title);
+        }
+      }
+      saveState();
+      renderCurrentTab();
+      showToast('썸네일 불러오기 완료!');
+    }
+
+    function playDanceSong(idx) {
+      state.dance.currentIndex = idx;
+      const song = state.dance.songs[idx];
+      if (!song) return;
+      if (song.audioUrl) {
+        danceAudio.src = song.audioUrl;
+        danceAudio.playbackRate = state.dance.rate;
+        danceAudio.volume = state.dance.volume;
+        danceAudio.play().catch(() => {});
+        state.dance.isPlaying = true;
+      } else {
+        state.dance.isPlaying = true;
+        showToast(`"${song.title}" 선택됨 (실제 재생하려면 MP3 파일을 업로드해 주세요)`);
+      }
+      renderCurrentTab();
+    }
+
+    function toggleDancePlay() {
+      if (state.dance.currentIndex < 0 && state.dance.songs.length > 0) {
+        playDanceSong(0);
+        return;
+      }
+      const song = state.dance.songs[state.dance.currentIndex];
+      if (state.dance.isPlaying) {
+        danceAudio.pause();
+        state.dance.isPlaying = false;
+      } else {
+        if (song?.audioUrl) danceAudio.play().catch(() => {});
+        state.dance.isPlaying = true;
+      }
+      renderCurrentTab();
+    }
+
+    function stopDance() {
+      danceAudio.pause();
+      danceAudio.currentTime = 0;
+      state.dance.isPlaying = false;
+      renderCurrentTab();
+    }
+
+    function danceNext() {
+      if (state.dance.songs.length === 0) return;
+      const next = (state.dance.currentIndex + 1) % state.dance.songs.length;
+      playDanceSong(next);
+    }
+
+    function dancePrev() {
+      if (state.dance.songs.length === 0) return;
+      const prev = (state.dance.currentIndex - 1 + state.dance.songs.length) % state.dance.songs.length;
+      playDanceSong(prev);
+    }
+
+    function setDanceRate(rate) {
+      state.dance.rate = parseFloat(rate);
+      danceAudio.playbackRate = state.dance.rate;
+      renderCurrentTab();
+    }
+
+    function renderDance(el) {
+      const current = state.dance.songs[state.dance.currentIndex];
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">💃 댄스 · 음악 플레이어</h2>
+              <p class="text-sm" style="color: var(--text-sub);">음악 파일을 올리면 앨범 사진을 자동으로 찾고, 터치로 배속·재생을 조절해요.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="refreshAllDanceCovers()" class="px-4 py-2.5 rounded-xl border-2 font-bold text-sm" style="background: var(--bg-soft); border-color: var(--border-soft);">🖼️ 썸네일 자동 찾기</button>
+              <label class="hc-btn-primary px-4 py-2.5 rounded-xl font-bold text-sm text-white cursor-pointer" style="background: var(--accent-teal);">
+                🎵 음악 파일 올리기
+                <input type="file" accept="audio/*" multiple class="hidden" onchange="handleDanceUpload(this)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card-ui p-5 space-y-4" style="background: var(--bg-mint);">
+            <div class="flex flex-col md:flex-row items-center gap-4">
+              <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 flex items-center justify-center text-3xl bg-white shrink-0" style="border-color: var(--border-soft);">
+                ${current?.cover ? `<img src="${current.cover}" class="w-full h-full object-cover" />` : '🎵'}
+              </div>
+              <div class="flex-1 text-center md:text-left">
+                <div class="text-xs font-bold" style="color: var(--text-sub);">지금 듣는 음악</div>
+                <div class="font-title text-2xl">${current ? `${current.artist} - ${current.title}` : '아래 목록에서 노래를 골라 주세요'}</div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="dancePrev()" class="px-4 py-3 rounded-xl border-2 font-bold bg-white" style="border-color: var(--border-soft);">⏮ 이전</button>
+                <button onclick="toggleDancePlay()" class="hc-btn-primary px-6 py-3 rounded-xl font-bold text-white text-lg" style="background: var(--accent-teal);">${state.dance.isPlaying ? '⏸ 일시정지' : '▶ 재생'}</button>
+                <button onclick="danceNext()" class="px-4 py-3 rounded-xl border-2 font-bold bg-white" style="border-color: var(--border-soft);">다음 ⏭</button>
+                <button onclick="stopDance()" class="px-4 py-3 rounded-xl border-2 font-bold bg-white" style="border-color: var(--border-soft);">⏹ 정지</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--border-soft);">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-sm mr-1">배속:</span>
+                ${[0.75, 0.9, 1.0, 1.1, 1.25].map(r => `
+                  <button onclick="setDanceRate(${r})" class="px-3 py-1.5 rounded-xl border font-bold text-sm ${state.dance.rate===r ? 'bg-amber-400 text-white border-amber-500' : 'bg-white'}" style="${state.dance.rate===r ? '' : 'border-color: var(--border-soft);'}">${r}배</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm">🔊 소리</span>
+                <input type="range" min="0" max="1" step="0.05" value="${state.dance.volume}" oninput="state.dance.volume=parseFloat(this.value); danceAudio.volume=state.dance.volume;" class="w-32" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            ${state.dance.songs.map((s, idx) => {
+              const active = idx === state.dance.currentIndex;
+              return `
+                <button onclick="playDanceSong(${idx})" class="card-ui p-3.5 flex items-center gap-3 text-left transition-transform active:scale-95 ${active ? 'ring-4 ring-teal-400' : ''}">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden border flex items-center justify-center text-2xl shrink-0" style="background: var(--bg-soft); border-color: var(--border-soft);">
+                    ${s.cover ? `<img src="${s.cover}" class="w-full h-full object-cover" />` : '🎶'}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold truncate" style="color: var(--text-sub);">${s.artist}</div>
+                    <div class="font-title text-lg truncate">${s.title}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    let artHistory = [];
+    let artRedo = [];
+    let isDrawing = false;
+
+    function renderArt(el) {
+      const palette = ['#2D2A32', '#EF4444', '#F97316', '#FACC15', '#22C55E', '#14B8A6', '#3B82F6', '#A855F7', '#EC4899', '#8B5E3C', '#FFFFFF'];
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-2.5 min-h-0">
+          <div class="card-ui p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-title text-2xl">🎨 미술 칠판</h2>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="setArtTool('pen')" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm ${state.art.tool==='pen' ? 'bg-teal-600 text-white' : 'bg-white'}">✏️ 펜</button>
+                <button onclick="setArtTool('eraser')" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm ${state.art.tool==='eraser' ? 'bg-teal-600 text-white' : 'bg-white'}">🧽 지우개</button>
+                <button onclick="artUndo()" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm bg-white" style="border-color: var(--border-soft);">↩ 되돌리기</button>
+                <button onclick="artRedoAction()" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm bg-white" style="border-color: var(--border-soft);">↪ 다시</button>
+                <button onclick="clearArtCanvas()" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm bg-rose-50 text-rose-700" style="border-color: var(--border-soft);">🗑️ 새 도화지</button>
+                <button onclick="downloadArt()" class="hc-btn-primary px-3.5 py-2 rounded-xl font-bold text-sm text-white" style="background: var(--accent-teal);">💾 그림 저장</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${palette.map(c => `
+                  <button onclick="state.art.color='${c}'; state.art.tool='pen'; renderArtColorRing();" data-art-color="${c}" class="w-9 h-9 rounded-full border-2 shadow-sm ${state.art.color===c && state.art.tool==='pen' ? 'ring-4 ring-amber-400 scale-110' : ''}" style="background:${c}; border-color:#ccc;"></button>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-2 ml-auto">
+                <span class="text-sm font-bold">굵기</span>
+                <input type="range" min="2" max="36" value="${state.art.size}" oninput="state.art.size=parseInt(this.value,10)" class="w-28" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card-ui p-2 bg-white overflow-hidden flex-1 min-h-0 flex">
+            <canvas id="art-canvas" class="w-full h-full rounded-2xl cursor-crosshair touch-none bg-white" style="border: 2px dashed var(--border-soft);"></canvas>
+          </div>
+        </div>
+      `;
+      setTimeout(initArtCanvas, 30);
+    }
+
+    function renderArtColorRing() {
+      document.querySelectorAll('[data-art-color]').forEach(b => {
+        const active = b.dataset.artColor === state.art.color && state.art.tool === 'pen';
+        b.classList.toggle('ring-4', active);
+        b.classList.toggle('ring-amber-400', active);
+      });
+    }
+
+    function setArtTool(t) {
+      state.art.tool = t;
+      renderCurrentTab();
+    }
+
+    function initArtCanvas() {
+      const canvas = document.getElementById('art-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (artHistory.length > 0) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = artHistory[artHistory.length - 1];
+      } else {
+        artHistory = [canvas.toDataURL()];
+      }
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = state.art.size;
+        ctx.strokeStyle = state.art.tool === 'eraser' ? '#FFFFFF' : state.art.color;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+
+      const end = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.closePath();
+        artHistory.push(canvas.toDataURL());
+        if (artHistory.length > 30) artHistory.shift();
+        artRedo = [];
+      };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      window.onmouseup = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    function artUndo() {
+      if (artHistory.length <= 1) return;
+      artRedo.push(artHistory.pop());
+      const canvas = document.getElementById('art-canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img, 0, 0); };
+      img.src = artHistory[artHistory.length - 1];
+    }
+
+    function artRedoAction() {
+      if (!artRedo.length) return;
+      const next = artRedo.pop();
+      artHistory.push(next);
+      const canvas = document.getElementById('art-canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img, 0, 0); };
+      img.src = next;
+    }
+
+    function clearArtCanvas() {
+      const canvas = document.getElementById('art-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      artHistory.push(canvas.toDataURL());
+    }
+
+    function downloadArt() {
+      const canvas = document.getElementById('art-canvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.download = `미술작품_${new Date().toISOString().slice(0,10)}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('그림이 저장되었습니다!');
+    }
+
+    function selectBakingUser(uid) {
+      state.baking.selectedUserId = state.baking.selectedUserId === uid ? null : uid;
+      renderCurrentTab();
+    }
+
+    function moveSelectedToBakingGroup(groupId) {
+      const uid = state.baking.selectedUserId;
+      if (!uid) { showToast('먼저 이동할 친구의 사진을 눌러 주세요!'); return; }
+      state.baking.groups.forEach(g => {
+        g.memberIds = g.memberIds.filter(id => id !== uid);
+      });
+      if (groupId !== 'unassigned') {
+        const target = state.baking.groups.find(g => g.id === groupId);
+        if (target) target.memberIds.push(uid);
+      }
+      state.baking.selectedUserId = null;
+      saveState();
+      renderCurrentTab();
+    }
+
+    function addBakingGroup() {
+      const letter = String.fromCharCode(65 + state.baking.groups.length);
+      state.baking.groups.push({ id: 'g_' + Date.now(), name: `${letter}조`, teacherName: '선생님 선택', memberIds: [] });
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderBaking(el) {
+      const assignedSet = new Set(state.baking.groups.flatMap(g => g.memberIds));
+      const unassigned = state.users.filter(u => !assignedSet.has(u.id));
+      const selUser = state.baking.selectedUserId ? state.users.find(u => u.id === state.baking.selectedUserId) : null;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">🥐 제과제빵 · 우리 조 편성</h2>
+              <p class="text-sm" style="color: var(--text-sub);">${selUser ? `👉 <b>${selUser.name}</b> 친구를 옮길 조 아래 버튼을 눌러주세요!` : '사진을 누르고, 함께할 조를 선택해 주세요.'}</p>
+            </div>
+            <button onclick="addBakingGroup()" class="hc-btn-primary px-4 py-2.5 rounded-xl font-bold text-white" style="background: var(--accent-teal);">+ 조 추가</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${state.baking.groups.map(g => `
+              <div class="card-ui p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-title text-2xl">${g.name}</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-sm font-bold" style="background: var(--bg-soft);">${g.memberIds.length}명</span>
+                  </div>
+                  <select onchange="const grp=state.baking.groups.find(x=>x.id==='${g.id}'); grp.teacherName=this.value; saveState();" class="px-3 py-1.5 rounded-xl border text-sm font-bold" style="border-color: var(--border-soft);">
+                    <option value="">함께하는 선생님 선택</option>
+                    ${state.teachers.map(t => `<option value="${t.name}" ${g.teacherName===t.name ? 'selected' : ''}>👩‍🏫 ${t.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${g.memberIds.map(uid => {
+                    const u = state.users.find(x => x.id === uid);
+                    if (!u) return '';
+                    const isSel = state.baking.selectedUserId === uid;
+                    return `
+                      <button onclick="selectBakingUser('${uid}')" class="p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1.5 bg-white ${isSel ? 'ring-4 ring-amber-400 scale-105' : ''}" style="border-color: var(--border-soft);">
+                        <img src="${u.photo}" class="w-16 h-20 rounded-xl object-cover" />
+                        <div class="font-title text-base">${u.name}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <button onclick="moveSelectedToBakingGroup('${g.id}')" class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background: ${selUser ? 'var(--accent-teal)' : '#94A3B8'};">
+                  ${selUser ? `📥 ${selUser.name}님을 ${g.name}로 넣기` : '사진을 먼저 골라 주세요'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card-ui p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-base">아직 조를 정하지 않은 친구 (${unassigned.length}명)</span>
+              ${selUser ? `<button onclick="moveSelectedToBakingGroup('unassigned')" class="px-3 py-1 rounded-xl border text-xs font-bold" style="background: var(--bg-soft);">여기서 빼기</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${unassigned.map(u => {
+                const isSel = state.baking.selectedUserId === u.id;
+                return `
+                  <button onclick="selectBakingUser('${u.id}')" class="p-2 rounded-xl border-2 flex items-center gap-2 bg-white ${isSel ? 'ring-4 ring-amber-400' : ''}" style="border-color: var(--border-soft);">
+                    <img src="${u.photo}" class="w-9 h-9 rounded-lg object-cover" />
+                    <span class="font-bold text-sm">${u.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSportsExclude(id) {
+      const idx = state.sports.excludedIds.indexOf(id);
+      if (idx >= 0) state.sports.excludedIds.splice(idx, 1);
+      else state.sports.excludedIds.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function generateBalancedTeams() {
+      const scoreMap = { A: 3, B: 2, C: 1 };
+      const allParticipants = [
+        ...state.users.map(u => ({ ...u, isTeacher: false })),
+        ...state.teachers.map(t => ({ ...t, isTeacher: true }))
+      ].filter(p => !state.sports.excludedIds.includes(p.id));
+
+      const k = Math.max(2, Math.min(4, state.sports.teamCount));
+      const teams = Array.from({ length: k }, (_, i) => ({
+        name: `${i + 1}팀`,
+        members: [],
+        totalPower: 0
+      }));
+
+      const shuffled = shuffleArray(allParticipants).sort((a, b) => (scoreMap[b.level] || 2) - (scoreMap[a.level] || 2));
+
+      shuffled.forEach(p => {
+        teams.sort((a, b) => (a.members.length - b.members.length) || (a.totalPower - b.totalPower));
+        teams[0].members.push(p);
+        teams[0].totalPower += (scoreMap[p.level] || 2);
+      });
+
+      teams.sort((a, b) => a.name.localeCompare(b.name));
+      state.sports.teams = teams;
+      saveState();
+      playChime('bell');
+      renderCurrentTab();
+      showToast('수행도(A·B·C) 밸런스에 맞춰 팀이 완성되었습니다!');
+    }
+
+    function renderSports(el) {
+      const allParticipants = [
+        ...state.users.map(u => ({ ...u, isTeacher: false })),
+        ...state.teachers.map(t => ({ ...t, isTeacher: true }))
+      ];
+      const activeCount = allParticipants.filter(p => !state.sports.excludedIds.includes(p.id)).length;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-title text-2xl md:text-3xl">🎳 맞춤형 스포츠 · 밸런스 팀 짜기</h2>
+                <p class="text-sm" style="color: var(--text-sub);">이용인 수행도(A·B·C)와 선생님을 함께 포함해 남는 인원 없이 균형 있게 팀을 나눕니다.</p>
+              </div>
+              <button onclick="generateBalancedTeams()" class="hc-btn-primary px-6 py-3 rounded-2xl font-title text-lg text-white shadow" style="background: var(--accent-teal);">⚖️ 밸런스 팀 자동 짜기</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t" style="border-color: var(--border-soft);">
+              <div>
+                <label class="text-xs font-bold block mb-1">종목 선택</label>
+                <select onchange="state.sports.gameType=this.value; saveState();" class="w-full px-3 py-2 rounded-xl border-2 font-bold" style="border-color: var(--border-soft);">
+                  <option ${state.sports.gameType==='슐런'?'selected':''}>슐런</option>
+                  <option ${state.sports.gameType==='닌텐도 볼링'?'selected':''}>닌텐도 볼링</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1">경기 규칙</label>
+                <select onchange="state.sports.ruleType=this.value; saveState();" class="w-full px-3 py-2 rounded-xl border-2 font-bold" style="border-color: var(--border-soft);">
+                  <option ${state.sports.ruleType==='팀 점수 합계제'?'selected':''}>팀 점수 합계제</option>
+                  <option ${state.sports.ruleType==='조별 1:1 승패제'?'selected':''}>조별 1:1 승패제</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold block mb-1">팀 개수</label>
+                <select onchange="state.sports.teamCount=parseInt(this.value,10); saveState();" class="w-full px-3 py-2 rounded-xl border-2 font-bold" style="border-color: var(--border-soft);">
+                  <option value="2" ${state.sports.teamCount===2?'selected':''}>2팀으로 나누기</option>
+                  <option value="3" ${state.sports.teamCount===3?'selected':''}>3팀으로 나누기</option>
+                  <option value="4" ${state.sports.teamCount===4?'selected':''}>4팀으로 나누기</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-ui p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-lg">참가 인원 선택 (참가 ${activeCount}명 / 전체 ${allParticipants.length}명)</h3>
+              <span class="text-xs font-bold" style="color: var(--text-sub);">결석·미참여 인원은 눌러서 제외하세요</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${allParticipants.map(p => {
+                const excluded = state.sports.excludedIds.includes(p.id);
+                return `
+                  <button onclick="toggleSportsExclude('${p.id}')" class="px-3 py-1.5 rounded-xl border-2 flex items-center gap-2 text-sm font-bold ${excluded ? 'opacity-40 line-through bg-gray-100' : 'bg-white'}" style="border-color: var(--border-soft);">
+                    <img src="${p.photo}" class="w-6 h-6 rounded-full object-cover" />
+                    <span>${p.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-xs ${p.level==='A'?'bg-emerald-100 text-emerald-800':p.level==='B'?'bg-amber-100 text-amber-800':'bg-rose-100 text-rose-800'}">${p.level}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${state.sports.teams.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-${Math.min(3, state.sports.teams.length)} gap-4">
+              ${state.sports.teams.map((t, idx) => `
+                <div class="card-ui p-5 space-y-3" style="background: ${idx%2===0 ? 'var(--bg-mint)' : 'var(--bg-soft)'};">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-title text-2xl">${t.name} (${t.members.length}명)</h3>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-white border" style="border-color: var(--border-soft);">밸런스 점수 ${t.totalPower}점</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${t.members.map(m => `
+                      <div class="p-2.5 rounded-xl bg-white border flex items-center gap-2" style="border-color: var(--border-soft);">
+                        <img src="${m.photo}" class="w-10 h-10 rounded-xl object-cover" />
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm truncate">${m.name}</div>
+                          <div class="text-xs" style="color: var(--text-sub);">${m.isTeacher ? '선생님' : '이용인'} · ${m.level}급</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    let karaokeSpinTimer = null;
+    function pickKaraokeSinger() {
+      if (state.karaoke.isPicking) return;
+      const eligible = state.users.filter(u => {
+        if (state.karaoke.excludedIds.includes(u.id)) return false;
+        return (state.karaoke.pickCounts[u.id] || 0) < 2;
+      });
+      if (eligible.length === 0) {
+        showToast('모두 2번씩 불렀어요! 횟수 초기화를 눌러주세요.');
+        return;
+      }
+
+      state.karaoke.isPicking = true;
+      let step = 0;
+      const totalSteps = 18;
+      clearInterval(karaokeSpinTimer);
+
+      karaokeSpinTimer = setInterval(() => {
+        const temp = eligible[Math.floor(Math.random() * eligible.length)];
+        state.karaoke.rollingName = temp.name;
+        state.karaoke.rollingPhoto = temp.photo;
+        step++;
+        if (step % 3 === 1) playChime('drum');
+        renderCurrentTab();
+
+        if (step >= totalSteps) {
+          clearInterval(karaokeSpinTimer);
+          state.karaoke.isPicking = false;
+          const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+          state.karaoke.pickCounts[chosen.id] = (state.karaoke.pickCounts[chosen.id] || 0) + 1;
+          state.karaoke.selectedSinger = chosen;
+
+          const songPool = chosen.gender === 'M' ? state.karaoke.maleSongs : state.karaoke.femaleSongs;
+          const pickedSong = songPool.length > 0 ? songPool[Math.floor(Math.random() * songPool.length)] : '자유곡';
+          state.karaoke.selectedSong = pickedSong;
+          state.karaoke.ytQuery = `${pickedSong} 노래방 반주`;
+          saveState();
+          playChime('fanfare');
+          renderCurrentTab();
+
+          if (chosen.karaokeTeacherPopup) {
+            openKaraokeTeacherPopup(chosen);
+          } else {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+          }
+        }
+      }, 95);
+    }
+
+    function openKaraokeTeacherPopup(user) {
+      const list = state.karaoke.teacherOrder.length === state.teachers.length
+        ? state.karaoke.teacherOrder.map(id => state.teachers.find(t => t.id === id)).filter(Boolean)
+        : state.teachers;
+      openModal(`🎤 ${user.name}님과 함께 부를 선생님 고르기`, `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-bold">함께 노래를 불러줄 선생님을 터치해 주세요!</p>
+            <button onclick="state.karaoke.teacherOrder=shuffleArray(state.teachers.map(t=>t.id)); saveState(); openKaraokeTeacherPopup(state.karaoke.selectedSinger);" class="px-3 py-1.5 rounded-xl border font-bold text-xs" style="background: var(--bg-soft);">🔀 선생님 순서 섞기</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${list.map(t => `
+              <button onclick="closeModal(); showToast('${t.name}과 함께 무대로! 🎤'); confetti({particleCount:60,spread:60});" class="p-3 rounded-2xl border-2 flex flex-col items-center gap-2 hover:scale-105 transition" style="border-color: var(--border-soft);">
+                <img src="${t.photo}" class="w-20 h-20 rounded-2xl object-cover" />
+                <span class="font-title text-lg">${t.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function searchKaraokeYouTube() {
+      const q = document.getElementById('karaoke-yt-input')?.value.trim() || state.karaoke.ytQuery;
+      if (!q) return;
+      state.karaoke.ytQuery = q;
+      const match = q.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (match) state.karaoke.ytEmbedId = match[1];
+      else state.karaoke.ytEmbedId = 'SEARCH:' + encodeURIComponent(q);
+      renderCurrentTab();
+    }
+
+    function renderKaraoke(el) {
+      const eligibleCount = state.users.filter(u => !state.karaoke.excludedIds.includes(u.id) && (state.karaoke.pickCounts[u.id] || 0) < 2).length;
+      const singer = state.karaoke.selectedSinger;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="karaoke-theme rounded-3xl p-5 md:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-title text-3xl md:text-4xl karaoke-neon-text">🎤 희망 노래방 ✨</h2>
+                <p class="text-sm text-purple-200">직접 뽑기는 인당 2회까지 · 선생님과 함께 부르기는 횟수 제한 없음</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="state.karaoke.pickCounts={}; saveState(); renderCurrentTab(); showToast('오늘 뽑기 횟수가 초기화되었습니다!');" class="px-3.5 py-2 rounded-xl bg-purple-800/80 border border-purple-400 text-sm font-bold text-white">↺ 뽑기 횟수 초기화</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="karaoke-card rounded-2xl p-5 flex flex-col items-center justify-between text-center space-y-3 min-h-[340px]">
+                <div class="w-full flex items-center justify-between gap-2">
+                  <div class="flex gap-1.5">
+                    <button onclick="state.karaoke.pickMode='pinball'; renderCurrentTab();" class="px-3 py-1 rounded-xl text-xs font-bold border ${state.karaoke.pickMode==='pinball' ? 'bg-pink-500 text-white border-pink-300' : 'bg-black/40 text-purple-200 border-purple-500/40'}">🎯 핀볼 뽑기</button>
+                    <button onclick="state.karaoke.pickMode='ladder'; renderCurrentTab();" class="px-3 py-1 rounded-xl text-xs font-bold border ${state.karaoke.pickMode==='ladder' ? 'bg-pink-500 text-white border-pink-300' : 'bg-black/40 text-purple-200 border-purple-500/40'}">🪜 사다리 뽑기</button>
+                  </div>
+                  <div class="text-xs font-bold text-pink-300">남은 인원 ${eligibleCount}명</div>
+                </div>
+                ${state.karaoke.isPicking ? `
+                  <div class="space-y-2 py-2">
+                    <div class="text-sm font-bold text-cyan-300 animate-bounce">${state.karaoke.pickMode==='pinball' ? '🎯 핀볼이 통통 튀며 내려가는 중...' : '🪜 사다리를 타고 내려가는 중...'}</div>
+                    <img src="${state.karaoke.rollingPhoto}" class="w-28 h-28 mx-auto rounded-3xl object-cover border-4 border-cyan-400 shadow-lg scale-105" />
+                    <div class="font-title text-4xl text-cyan-300">${state.karaoke.rollingName}</div>
+                  </div>
+                ` : singer ? `
+                  <div class="space-y-2 animate-pulse-soft">
+                    <img src="${singer.photo}" class="w-28 h-28 mx-auto rounded-3xl object-cover border-4 border-pink-400 shadow-lg" />
+                    <div class="font-title text-4xl text-yellow-300">${singer.name}님!</div>
+                    <div class="px-4 py-1.5 rounded-full bg-purple-700/80 text-white font-bold text-base">🎵 추천곡: ${state.karaoke.selectedSong}</div>
+                  </div>
+                ` : `
+                  <div class="py-8 text-purple-200 space-y-2">
+                    <div class="text-6xl">🎤</div>
+                    <div class="font-title text-2xl">뽑기 시작 버튼을 눌러주세요!</div>
+                  </div>
+                `}
+                <div class="flex flex-wrap gap-2 w-full justify-center">
+                  <button onclick="pickKaraokeSinger()" ${state.karaoke.isPicking ? 'disabled' : ''} class="px-8 py-3.5 rounded-2xl font-title text-2xl text-white bg-gradient-to-r from-pink-500 to-purple-600 shadow-lg hover:scale-105 transition">${state.karaoke.isPicking ? '뽑는 중...' : '🎲 뽑기 시작!'}</button>
+                  ${singer && !state.karaoke.isPicking ? `<button onclick="openKaraokeTeacherPopup(state.karaoke.selectedSinger)" class="px-4 py-3.5 rounded-2xl font-bold text-sm bg-indigo-700 text-white border border-indigo-400">👩‍🏫 선생님 고르기</button>` : ''}
+                </div>
+              </div>
+
+              <div class="karaoke-card rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-title text-xl text-pink-300">🎶 오늘 추천받은 노래</h3>
+                  <button onclick="openKaraokeSongEditor()" class="px-3 py-1.5 rounded-xl bg-purple-700 text-xs font-bold text-white border border-purple-400">+ 노래 입력·수정</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="p-3 rounded-xl bg-black/40 border border-sky-400/40 max-h-40 overflow-y-auto">
+                    <div class="font-bold text-sky-300 mb-1.5">👨 남자 노래 (${state.karaoke.maleSongs.length}/10)</div>
+                    ${state.karaoke.maleSongs.map((s, i) => `<div onclick="state.karaoke.ytQuery='${s} 노래방'; searchKaraokeYouTube();" class="py-1 border-b border-white/10 cursor-pointer hover:text-yellow-300 truncate">${i+1}. ${s}</div>`).join('')}
+                  </div>
+                  <div class="p-3 rounded-xl bg-black/40 border border-pink-400/40 max-h-40 overflow-y-auto">
+                    <div class="font-bold text-pink-300 mb-1.5">👩 여자 노래 (${state.karaoke.femaleSongs.length}/10)</div>
+                    ${state.karaoke.femaleSongs.map((s, i) => `<div onclick="state.karaoke.ytQuery='${s} 노래방'; searchKaraokeYouTube();" class="py-1 border-b border-white/10 cursor-pointer hover:text-yellow-300 truncate">${i+1}. ${s}</div>`).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-purple-500/30">
+                  <div class="flex gap-2">
+                    <input id="karaoke-yt-input" type="text" value="${state.karaoke.ytQuery}" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-purple-400 text-white text-sm" placeholder="노래 제목 또는 유튜브 링크 입력" />
+                    <button onclick="searchKaraokeYouTube()" class="px-4 py-2 rounded-xl bg-emerald-500 font-bold text-sm text-white shrink-0">▶ 반주 재생</button>
+                  </div>
+                  ${state.karaoke.ytEmbedId ? `
+                    <div class="aspect-video rounded-xl overflow-hidden border border-purple-400 bg-black">
+                      ${state.karaoke.ytEmbedId.startsWith('SEARCH:')
+                        ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=${state.karaoke.ytEmbedId.slice(7)}&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+                        : `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${state.karaoke.ytEmbedId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`}
+                    </div>
+                  ` : `<div class="text-xs text-purple-300">추천곡을 누르거나 검색 후 ▶ 반주 재생을 누르면 여기서 바로 재생됩니다.</div>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openKaraokeSongEditor() {
+      openModal('🎶 오늘의 추천곡 입력 (남자 10곡 / 여자 10곡)', `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="font-bold text-sm block mb-1">👨 남자 노래 (한 줄에 1곡, 최대 10곡)</label>
+              <textarea id="edit-male-songs" rows="8" class="w-full p-3 rounded-xl border-2 text-sm" style="border-color: var(--border-soft);">${state.karaoke.maleSongs.join('\n')}</textarea>
+            </div>
+            <div>
+              <label class="font-bold text-sm block mb-1">👩 여자 노래 (한 줄에 1곡, 최대 10곡)</label>
+              <textarea id="edit-female-songs" rows="8" class="w-full p-3 rounded-xl border-2 text-sm" style="border-color: var(--border-soft);">${state.karaoke.femaleSongs.join('\n')}</textarea>
+            </div>
+          </div>
+          <button onclick="state.karaoke.maleSongs=document.getElementById('edit-male-songs').value.split('\\n').map(s=>s.trim()).filter(Boolean).slice(0,10); state.karaoke.femaleSongs=document.getElementById('edit-female-songs').value.split('\\n').map(s=>s.trim()).filter(Boolean).slice(0,10); saveState(); closeModal(); renderCurrentTab();" class="hc-btn-primary w-full py-3 rounded-xl font-bold text-white" style="background: var(--accent-teal);">저장하기</button>
+        </div>
+      `);
+    }
+
+    function playMusicQuery() {
+      const q = document.getElementById('music-listen-input').value.trim();
+      if (!q) return;
+      state.musicListen.query = q;
+      const match = q.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      state.musicListen.currentVideoId = match ? match[1] : ('SEARCH:' + encodeURIComponent(q));
+      renderCurrentTab();
+    }
+
+    function renderMusic(el) {
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 space-y-4">
+            <h2 class="font-title text-2xl md:text-3xl">🎧 노래 듣기 (유튜브 바로 재생)</h2>
+            <p class="text-sm" style="color: var(--text-sub);">외부 창으로 튕기지 않고 화면 안에서 바로 노래를 검색하고 들을 수 있어요.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="music-listen-input" type="text" value="${state.musicListen.query}" class="flex-1 px-4 py-3 rounded-2xl border-2 text-base" style="border-color: var(--border-soft);" placeholder="듣고 싶은 노래 제목이나 유튜브 주소를 입력하세요" />
+              <button onclick="playMusicQuery()" class="hc-btn-primary px-6 py-3 rounded-2xl font-title text-lg text-white shrink-0" style="background: var(--accent-teal);">🔍 검색 & 바로 듣기</button>
+            </div>
+          </div>
+
+          <div class="card-ui p-4">
+            ${state.musicListen.currentVideoId ? `
+              <div class="aspect-video rounded-2xl overflow-hidden bg-black">
+                ${state.musicListen.currentVideoId.startsWith('SEARCH:')
+                  ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=${state.musicListen.currentVideoId.slice(7)}&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+                  : `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${state.musicListen.currentVideoId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`}
+              </div>
+            ` : `
+              <div class="p-12 text-center space-y-3" style="color: var(--text-sub);">
+                <div class="text-6xl">🎶</div>
+                <div class="font-title text-xl">위 검색창에 노래 제목을 입력하고 '바로 듣기'를 눌러주세요!</div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function getRankedTierList() {
+      const { scope, sport, shoolenMode, bowlingMode, period, entries } = state.records;
+      const mode = sport === 'shoolen' ? shoolenMode : bowlingMode;
+
+      let bestByPerson = {};
+      if (sport === 'shoolen' && shoolenMode === 'top3') {
+        const modes = ['10', '20', '30'];
+        const people = [...new Set(entries.filter(e => e.scope===scope && e.sport==='shoolen' && e.period===period).map(e => e.name))];
+        people.forEach(name => {
+          let sum = 0;
+          modes.forEach(m => {
+            const best = Math.max(0, ...entries.filter(e => e.scope===scope && e.sport==='shoolen' && e.period===period && e.mode===m && e.name===name).map(e => e.score));
+            sum += best;
+          });
+          if (sum > 0) bestByPerson[name] = sum;
+        });
+      } else {
+        entries.filter(e => e.scope===scope && e.sport===sport && e.mode===mode && e.period===period).forEach(e => {
+          if (!bestByPerson[e.name] || e.score > bestByPerson[e.name]) bestByPerson[e.name] = e.score;
+        });
+      }
+
+      const sorted = Object.entries(bestByPerson)
+        .map(([name, score]) => ({ name, score }))
+        .sort((a, b) => b.score - a.score);
+
+      const n = sorted.length;
+      return sorted.map((item, idx) => {
+        let tier = '브론즈';
+        if (idx === 0) tier = '챌린저';
+        else {
+          const pct = (idx / n) * 100;
+          if (pct <= 25) tier = '다이아몬드';
+          else if (pct <= 50) tier = '골드';
+          else if (pct <= 75) tier = '실버';
+        }
+        return { ...item, rank: idx + 1, tier };
+      });
+    }
+
+    function addRecordEntry() {
+      const name = document.getElementById('rec-name').value.trim();
+      const score = parseInt(document.getElementById('rec-score').value, 10);
+      if (!name || isNaN(score)) { showToast('이름과 점수를 입력해 주세요.'); return; }
+      const { scope, sport, shoolenMode, bowlingMode, period } = state.records;
+      const mode = sport === 'shoolen' ? (shoolenMode === 'top3' ? '10' : shoolenMode) : bowlingMode;
+      state.records.entries.push({ id: 'r_' + Date.now(), scope, sport, mode, period, name, score, date: new Date().toISOString().slice(0, 10) });
+      saveState();
+      renderCurrentTab();
+      showToast(`${name}님 ${score}점 기록 등록 완료!`);
+    }
+
+    function renderRecords(el) {
+      const ranked = getRankedTierList();
+      const tiers = [
+        { name: '챌린저', desc: '1위', icon: '👑', bg: '#0F2537', border: '#38BDF8', color: '#FDE047' },
+        { name: '다이아몬드', desc: '상위 25% 이내', icon: '💎', bg: '#132043', border: '#60A5FA', color: '#93C5FD' },
+        { name: '골드', desc: '상위 50% 이내', icon: '🥇', bg: '#2B2110', border: '#FBBF24', color: '#FCD34D' },
+        { name: '실버', desc: '상위 75% 이내', icon: '🥈', bg: '#1E293B', border: '#94A3B8', color: '#E2E8F0' },
+        { name: '브론즈', desc: '나머지', icon: '🥉', bg: '#2A1B16', border: '#B45309', color: '#FDBA74' }
+      ];
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-title text-2xl md:text-3xl">🏆 기록실 · 스포츠 티어표</h2>
+                <p class="text-sm" style="color: var(--text-sub);">슐런(10·20·30·3대 슐런짱)과 닌텐도 볼링(일반·스페셜) 기록을 5단계 티어로 확인해요.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="state.records.scope='user'; saveState(); renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.records.scope==='user'?'hc-btn-primary text-white':'bg-white'}" style="${state.records.scope==='user'?'background: var(--accent-teal);':''}">🙋 이용인</button>
+                <button onclick="state.records.scope='all'; saveState(); renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.records.scope==='all'?'hc-btn-primary text-white':'bg-white'}" style="${state.records.scope==='all'?'background: var(--accent-teal);':''}">🤝 다함께</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2 border-t" style="border-color: var(--border-soft);">
+              <button onclick="state.records.sport='shoolen'; saveState(); renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.records.sport==='shoolen'?'bg-amber-400 text-white':'bg-white'}">🪵 슐런</button>
+              <button onclick="state.records.sport='bowling'; saveState(); renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.records.sport==='bowling'?'bg-amber-400 text-white':'bg-white'}">🎳 닌텐도 볼링</button>
+
+              <select onchange="if(state.records.sport==='shoolen'){state.records.shoolenMode=this.value}else{state.records.bowlingMode=this.value} saveState(); renderCurrentTab();" class="px-3 py-2 rounded-xl border-2 font-bold text-sm">
+                ${state.records.sport === 'shoolen'
+                  ? `<option value="10" ${state.records.shoolenMode==='10'?'selected':''}>퍽 10개</option>
+                     <option value="20" ${state.records.shoolenMode==='20'?'selected':''}>퍽 20개</option>
+                     <option value="30" ${state.records.shoolenMode==='30'?'selected':''}>퍽 30개</option>
+                     <option value="top3" ${state.records.shoolenMode==='top3'?'selected':''}>3대 슐런짱 (10+20+30 합산)</option>`
+                  : `<option value="normal" ${state.records.bowlingMode==='normal'?'selected':''}>일반 모드</option>
+                     <option value="special" ${state.records.bowlingMode==='special'?'selected':''}>스페셜 모드</option>`}
+              </select>
+
+              <select onchange="state.records.period=this.value; saveState(); renderCurrentTab();" class="px-3 py-2 rounded-xl border-2 font-bold text-sm">
+                <option value="weekly" ${state.records.period==='weekly'?'selected':''}>주간 기록</option>
+                <option value="monthly" ${state.records.period==='monthly'?'selected':''}>월간 기록</option>
+                <option value="total" ${state.records.period==='total'?'selected':''}>누적 기록</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            ${tiers.map(t => {
+              const members = ranked.filter(r => r.tier === t.name);
+              return `
+                <div class="rounded-2xl p-4 text-center space-y-2 border-2 shadow-lg" style="background:${t.bg}; border-color:${t.border}; color:#fff;">
+                  <div class="text-4xl">${t.icon}</div>
+                  <div class="font-title text-xl" style="color:${t.color};">${t.name}</div>
+                  <div class="text-xs text-slate-300">${t.desc}</div>
+                  <div class="font-title text-lg">${members.length}명</div>
+                  <div class="space-y-1 pt-1 text-xs">
+                    ${members.map(m => `<div class="bg-white/10 rounded-lg py-1 px-2 flex justify-between"><span>${m.rank}위 ${m.name}</span><b>${m.score}점</b></div>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${!(state.records.sport==='shoolen' && state.records.shoolenMode==='top3') ? `
+            <div class="card-ui p-4 flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm">📝 새 기록 입력:</span>
+              <input id="rec-name" type="text" list="user-name-list" class="px-3 py-2 rounded-xl border-2 text-sm flex-1 min-w-[140px]" style="border-color: var(--border-soft);" placeholder="이름 입력" />
+              <datalist id="user-name-list">${state.users.map(u => `<option value="${u.name}">`).join('')}</datalist>
+              <input id="rec-score" type="number" class="px-3 py-2 rounded-xl border-2 text-sm w-32" style="border-color: var(--border-soft);" placeholder="점수" />
+              <button onclick="addRecordEntry()" class="hc-btn-primary px-5 py-2 rounded-xl font-bold text-sm text-white" style="background: var(--accent-teal);">기록 저장</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function castTabletVote(candidateId) {
+      state.election.ballots.push(candidateId);
+      saveState();
+      playChime('bell');
+      if (bc) bc.postMessage({ type: 'ELECTION_VOTE', ballots: state.election.ballots });
+      syncPushFirebase('election_ballots', state.election.ballots);
+      showToast('소중한 한 표가 투표함에 들어갔습니다! 🗳️');
+      renderCurrentTab();
+    }
+
+    function revealNextBallot() {
+      if (state.election.revealedCount >= state.election.ballots.length) {
+        finalizeElection();
+        return;
+      }
+      state.election.revealedCount++;
+      playChime('bell');
+      saveState();
+      renderCurrentTab();
+      if (state.election.revealedCount === state.election.ballots.length) {
+        finalizeElection();
+      }
+    }
+
+    function finalizeElection() {
+      const counts = {};
+      state.election.candidateIds.forEach(id => counts[id] = 0);
+      state.election.ballots.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (sorted.length > 0 && sorted[0][1] > 0) {
+        state.election.winnerId = sorted[0][0];
+        const winner = state.users.find(u => u.id === state.election.winnerId);
+        saveState();
+        updateClockAndHeader();
+        playChime('fanfare');
+        confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 } });
+        if (winner) {
+          speakText(`축하합니다! ${state.election.monthLabel} 반장으로 ${winner.name}님이 당선 확정되었습니다!`);
+          showToast(`🎉 ${state.election.monthLabel} 반장 ${winner.name} 당선 확정!`);
+        }
+      }
+      renderCurrentTab();
+    }
+
+    function resetElection() {
+      state.election.ballots = [];
+      state.election.revealedCount = 0;
+      state.election.winnerId = null;
+      saveState();
+      updateClockAndHeader();
+      renderCurrentTab();
+      showToast('투표함이 초기화되었습니다.');
+    }
+
+    function renderElection(el) {
+      const candidates = state.election.candidateIds.map(id => state.users.find(u => u.id === id)).filter(Boolean);
+      const revealedBallots = state.election.ballots.slice(0, state.election.revealedCount);
+      const counts = {};
+      candidates.forEach(c => counts[c.id] = 0);
+      revealedBallots.forEach(id => { if (counts[id] !== undefined) counts[id]++; });
+
+      const maxVotes = Math.max(0, ...Object.values(counts));
+      const totalBallots = state.election.ballots.length;
+      const isDone = totalBallots > 0 && state.election.revealedCount >= totalBallots;
+
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-title text-2xl md:text-3xl">🗳️ ${state.election.monthLabel} 반장 선거 & 개표방송</h2>
+              <p class="text-sm" style="color: var(--text-sub);">태블릿으로 투표하고, 전자칠판에서 한 표씩 긴장감 넘치게 개표해요!</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="state.election.mode='tablet'; renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.election.mode==='tablet'?'hc-btn-primary text-white':'bg-white'}" style="${state.election.mode==='tablet'?'background: var(--accent-teal);':''}">📱 태블릿 투표 모드</button>
+              <button onclick="state.election.mode='broadcast'; renderCurrentTab();" class="px-4 py-2 rounded-xl border-2 font-bold text-sm ${state.election.mode==='broadcast'?'bg-indigo-600 text-white':'bg-white'}">📺 전자칠판 개표방송</button>
+              <button onclick="resetElection()" class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm bg-rose-50 text-rose-700">초기화</button>
+            </div>
+          </div>
+
+          ${state.election.mode === 'tablet' ? `
+            <div class="card-ui p-6 space-y-4 text-center" style="background: var(--bg-soft);">
+              <h3 class="font-title text-3xl">우리 반을 이끌 반장 후보를 눌러주세요!</h3>
+              <p class="text-sm font-bold" style="color: var(--text-sub);">현재 투표함에 ${totalBallots}표가 모였어요.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+                ${candidates.map((c, idx) => `
+                  <button onclick="castTabletVote('${c.id}')" class="card-ui p-4 flex flex-col items-center gap-3 hover:scale-105 active:scale-95 transition">
+                    <span class="px-3 py-0.5 rounded-full text-xs font-bold text-white" style="background: var(--accent-teal);">기호 ${idx + 1}번</span>
+                    <img src="${c.photo}" class="w-28 h-32 rounded-2xl object-cover border-2" />
+                    <div class="font-title text-2xl">${c.name}</div>
+                    <span class="w-full py-2 rounded-xl font-bold text-sm text-white" style="background: var(--accent-coral);">도장 꾹! 투표하기</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="rounded-3xl p-6 space-y-5 text-white border-4 border-amber-400 shadow-2xl" style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-4">
+                <div>
+                  <span class="px-3 py-1 rounded-full bg-red-600 text-xs font-bold animate-pulse">LIVE 개표방송</span>
+                  <h3 class="font-title text-3xl mt-1 text-amber-300">${state.election.monthLabel} 반장 선거 개표 현황</h3>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm text-slate-300">개표율 (${state.election.revealedCount} / ${totalBallots}표)</div>
+                  <div class="font-title text-3xl text-cyan-300">${totalBallots > 0 ? Math.round((state.election.revealedCount / totalBallots) * 100) : 0}%</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${candidates.map((c, idx) => {
+                  const v = counts[c.id] || 0;
+                  const pct = state.election.revealedCount > 0 ? Math.round((v / state.election.revealedCount) * 100) : 0;
+                  const isLeading = v > 0 && v === maxVotes;
+                  let badge = '';
+                  if (isDone && state.election.winnerId === c.id) badge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-black text-xs font-bold">👑 당선 확정!</span>';
+                  else if (isLeading && state.election.revealedCount > 0) badge = '<span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">🔥 유력 / 1위</span>';
+
+                  return `
+                    <div class="p-4 rounded-2xl bg-white/10 border ${isLeading ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-white/20'} flex items-center gap-4">
+                      <img src="${c.photo}" class="w-20 h-24 rounded-2xl object-cover border-2 border-white/40 shrink-0" />
+                      <div class="flex-1 min-w-0 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-title text-2xl">${idx + 1}번 ${c.name}</span>
+                          ${badge}
+                        </div>
+                        <div class="w-full h-5 rounded-full bg-black/40 overflow-hidden">
+                          <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background: ${isLeading ? '#FBBF24' : '#38BDF8'};"></div>
+                        </div>
+                        <div class="flex justify-between text-sm font-bold">
+                          <span>${v}표</span>
+                          <span>${pct}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="revealNextBallot()" class="px-8 py-4 rounded-2xl font-title text-2xl bg-amber-400 text-black shadow-lg hover:scale-105 transition">
+                  ${isDone ? '🎉 개표 완료 (팡파레)' : '✉️ 다음 표 1장 개표하기!'}
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    
+    function addScheduleRow() {
+      state.schedule.push({ start: '17:30', end: '18:00', title: '자유 활동', programId: state.programs[0]?.id || '' });
+      saveState();
+      renderCurrentTab();
+    }
+    function deleteScheduleRow(idx) {
+      if (state.schedule.length <= 1) { showToast('최소 1개의 시간표는 남겨주세요.'); return; }
+      state.schedule.splice(idx, 1);
+      saveState();
+      renderCurrentTab();
+    }
+    function resetDefaultSchedule() {
+      state.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+      saveState();
+      renderCurrentTab();
+      showToast('기본 하루 시간표로 복원되었습니다!');
+    }
+
+    function uploadUserPhoto(uid, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const u = state.users.find(x => x.id === uid);
+        if (u) { u.photo = e.target.result; saveState(); renderCurrentTab(); showToast(`${u.name}님 사진 변경 완료!`); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadProgramPhoto(pid, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const p = state.programs.find(x => x.id === pid);
+        if (p) { p.photo = e.target.result; saveState(); renderCurrentTab(); showToast(`${p.name} 사진 변경 완료!`); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-3 min-h-0">
+          <div class="card-ui p-5 space-y-4">
+            <h2 class="font-title text-2xl md:text-3xl">⚙️ 교사용 설정 & 기기 연동</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm font-bold block mb-1">센터 이름</label>
+                <input type="text" value="${state.centerName}" oninput="state.centerName=this.value; saveState(); updateClockAndHeader();" class="w-full px-3.5 py-2.5 rounded-xl border-2" style="border-color: var(--border-soft);" />
+              </div>
+              <div>
+                <label class="text-sm font-bold block mb-1">Firebase 실시간 DB URL (휴대폰↔전자칠판 연동용)</label>
+                <input type="url" value="${state.firebaseUrl}" oninput="state.firebaseUrl=this.value; saveState();" class="w-full px-3.5 py-2.5 rounded-xl border-2" style="border-color: var(--border-soft);" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card-ui p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-title text-xl">⏰ 하루 기본 시간표 설정 (홈 화면 현재 활동 자동 연동)</h3>
+                <p class="text-xs" style="color: var(--text-sub);">시작 시간과 종료 시간을 설정하면 현재 시각에 맞춰 홈 화면 활동이 자동으로 바뀝니다.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="resetDefaultSchedule()" class="px-3 py-1.5 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">↺ 기본값 복원</button>
+                <button onclick="addScheduleRow()" class="hc-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent-teal);">+ 시간대 추가</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${state.schedule.map((item, idx) => `
+                <div class="p-2.5 rounded-2xl border-2 flex flex-wrap items-center gap-2" style="border-color: var(--border-soft);">
+                  <input type="time" value="${item.start}" onchange="state.schedule[${idx}].start=this.value; saveState();" class="px-2.5 py-1.5 rounded-xl border text-sm font-bold" />
+                  <span class="font-bold">~</span>
+                  <input type="time" value="${item.end}" onchange="state.schedule[${idx}].end=this.value; saveState();" class="px-2.5 py-1.5 rounded-xl border text-sm font-bold" />
+                  <input type="text" value="${item.title}" oninput="state.schedule[${idx}].title=this.value; saveState();" class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border text-sm font-bold" placeholder="활동 이름" />
+                  <select onchange="state.schedule[${idx}].programId=this.value; saveState();" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold">
+                    <option value="">아이콘/사진 선택</option>
+                    ${state.programs.map(pr => `<option value="${pr.id}" ${item.programId===pr.id?'selected':''}>${pr.icon} ${pr.name}</option>`).join('')}
+                  </select>
+                  <button onclick="deleteScheduleRow(${idx})" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-rose-50 text-rose-700">삭제</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card-ui p-5 space-y-3">
+            <h3 class="font-title text-xl">🖼️ 프로그램별 대표 사진 설정 (종례·시간표 자동 반영)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${state.programs.map(p => `
+                <div class="p-3 rounded-2xl border-2 text-center space-y-2" style="border-color: var(--border-soft);">
+                  <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border flex items-center justify-center text-3xl" style="background: var(--bg-soft);">
+                    ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
+                  </div>
+                  <div class="font-bold text-sm">${p.name}</div>
+                  <label class="inline-block px-3 py-1 rounded-xl border text-xs font-bold cursor-pointer" style="background: var(--bg-mint);">
+                    사진 올리기 <input type="file" accept="image/*" class="hidden" onchange="uploadProgramPhoto('${p.id}', this)" />
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card-ui p-5 space-y-3">
+            <h3 class="font-title text-xl">👥 이용인 명단 · 사진 · 스포츠 수행도 · 노래방 선생님 팝업 설정</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.users.map(u => `
+                <div class="p-3 rounded-2xl border-2 flex items-center gap-3" style="border-color: var(--border-soft);">
+                  <img src="${u.photo}" class="w-14 h-14 rounded-xl object-cover border shrink-0" />
+                  <div class="flex-1 min-w-0 space-y-1">
+                    <div class="flex items-center gap-2">
+                      <input type="text" value="${u.name}" onchange="const x=state.users.find(a=>a.id==='${u.id}'); x.name=this.value; saveState();" class="font-bold text-base w-24 px-2 py-0.5 rounded border" />
+                      <select onchange="const x=state.users.find(a=>a.id==='${u.id}'); x.gender=this.value; saveState();" class="text-xs px-2 py-1 rounded border font-bold">
+                        <option value="M" ${u.gender==='M'?'selected':''}>남자</option>
+                        <option value="F" ${u.gender==='F'?'selected':''}>여자</option>
+                      </select>
+                      <select onchange="const x=state.users.find(a=>a.id==='${u.id}'); x.level=this.value; saveState();" class="text-xs px-2 py-1 rounded border font-bold">
+                        <option value="A" ${u.level==='A'?'selected':''}>수행도 A</option>
+                        <option value="B" ${u.level==='B'?'selected':''}>수행도 B</option>
+                        <option value="C" ${u.level==='C'?'selected':''}>수행도 C</option>
+                      </select>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                      <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" ${u.karaokeTeacherPopup?'checked':''} onchange="const x=state.users.find(a=>a.id==='${u.id}'); x.karaokeTeacherPopup=this.checked; saveState();" />
+                        <span>노래방 선생님 팝업</span>
+                      </label>
+                      <label class="px-2 py-0.5 rounded border cursor-pointer" style="background: var(--bg-soft);">
+                        사진 변경 <input type="file" accept="image/*" class="hidden" onchange="uploadUserPhoto('${u.id}', this)" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (state.highContrast) {
+        document.body.classList.add('high-contrast');
+        document.getElementById('hc-label').textContent = '기본화면';
+      }
+      updateClockAndHeader();
+      setInterval(updateClockAndHeader, 1000);
+      switchTab('home');
+      renderTimerUI();
+      loadAllMealPhotos(true);
+    });
+  </script>
+</body>
+</html>
