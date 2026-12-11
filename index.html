@@ -193,6 +193,40 @@
 </head>
 <body class="h-screen overflow-hidden flex flex-col">
 
+  <!-- Security PIN Lock Screen -->
+  <div id="pin-lock-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: linear-gradient(135deg, #FFF7E8 0%, #E6F7F2 100%);">
+    <div class="card-ui w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🔒</div>
+      <div>
+        <h2 class="font-title text-2xl">희망아카데미장애인주간이용센터</h2>
+        <p class="text-sm font-bold mt-1" style="color: var(--text-sub);">개인정보 보호를 위해 보안코드를 입력해 주세요.</p>
+      </div>
+      <div id="pin-dots" class="flex justify-center gap-3 py-2">
+        <span class="w-4 h-4 rounded-full border-2 border-teal-600 bg-transparent"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-teal-600 bg-transparent"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-teal-600 bg-transparent"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-teal-600 bg-transparent"></span>
+      </div>
+      <div id="pin-error-msg" class="text-xs font-bold text-rose-600 h-4"></div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" onclick="pinInputDigit('1')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">1</button>
+        <button type="button" onclick="pinInputDigit('2')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">2</button>
+        <button type="button" onclick="pinInputDigit('3')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">3</button>
+        <button type="button" onclick="pinInputDigit('4')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">4</button>
+        <button type="button" onclick="pinInputDigit('5')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">5</button>
+        <button type="button" onclick="pinInputDigit('6')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">6</button>
+        <button type="button" onclick="pinInputDigit('7')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">7</button>
+        <button type="button" onclick="pinInputDigit('8')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">8</button>
+        <button type="button" onclick="pinInputDigit('9')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">9</button>
+        <button type="button" onclick="pinClear()" class="py-3.5 rounded-2xl border-2 font-bold text-sm bg-rose-50 text-rose-700" style="border-color: var(--border-soft);">지움</button>
+        <button type="button" onclick="pinInputDigit('0')" class="py-3.5 rounded-2xl border-2 font-title text-2xl bg-white active:scale-95 transition" style="border-color: var(--border-soft);">0</button>
+        <button type="button" onclick="pinSubmit()" class="hc-btn-primary py-3.5 rounded-2xl font-bold text-base text-white" style="background: var(--accent-teal);">확인</button>
+      </div>
+      <p id="pin-hint-text" class="text-xs" style="color: var(--text-sub);">초기 보안코드: 1234 (교사 설정에서 변경 가능)</p>
+    </div>
+  </div>
+
+
   <!-- Top Header -->
   <header id="app-header" class="shrink-0 z-30 border-b-2 px-3 md:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
     <div class="flex items-center gap-2.5 min-w-0">
@@ -227,6 +261,10 @@
         <span class="hidden md:inline">키보드</span>
       </button>
 
+      <button onclick="lockScreen()" class="px-3 py-2 rounded-xl border-2 text-sm font-bold flex items-center gap-1" style="background: var(--bg-card); border-color: var(--border-soft);" title="화면 잠금">
+        <span>🔒</span>
+        <span class="hidden md:inline">잠금</span>
+      </button>
       <button id="hc-toggle-btn" onclick="toggleHighContrast()" class="px-3 py-2 rounded-xl border-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--bg-card); border-color: var(--border-soft);">
         <span>👁️</span>
         <span id="hc-label">고대비</span>
@@ -547,6 +585,7 @@
       highContrast: saved?.highContrast || false,
       centerName: saved?.centerName || '희망아카데미장애인주간이용센터',
       centerLogo: saved?.centerLogo || '',
+      pinCode: saved?.pinCode || '1234',
       firebaseUrl: saved?.firebaseUrl || '',
       users: saved?.users || DEFAULT_USERS,
       teachers: saved?.teachers || DEFAULT_TEACHERS,
@@ -678,6 +717,7 @@
           highContrast: state.highContrast,
           centerName: state.centerName,
           centerLogo: state.centerLogo,
+          pinCode: state.pinCode,
           firebaseUrl: state.firebaseUrl,
           users: state.users,
           teachers: state.teachers,
@@ -798,6 +838,52 @@
         showToast('원본 로고가 적용되었습니다!');
       };
       reader.readAsDataURL(file);
+    }
+
+    
+    let pinBuffer = '';
+    function renderPinDots() {
+      const box = document.getElementById('pin-dots');
+      if (!box) return;
+      const len = Math.max(4, (state.pinCode || '1234').length);
+      box.innerHTML = Array.from({ length: len }, (_, i) =>
+        `<span class="w-4 h-4 rounded-full border-2 ${i < pinBuffer.length ? 'bg-teal-600 border-teal-600' : 'border-teal-600 bg-transparent'}"></span>`
+      ).join('');
+    }
+    function pinInputDigit(d) {
+      const maxLen = Math.max(4, (state.pinCode || '1234').length);
+      if (pinBuffer.length >= maxLen) return;
+      pinBuffer += d;
+      document.getElementById('pin-error-msg').textContent = '';
+      renderPinDots();
+      if (pinBuffer.length === (state.pinCode || '1234').length) {
+        setTimeout(pinSubmit, 120);
+      }
+    }
+    function pinClear() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      document.getElementById('pin-error-msg').textContent = '';
+      renderPinDots();
+    }
+    function pinSubmit() {
+      if (pinBuffer === (state.pinCode || '1234')) {
+        try { sessionStorage.setItem('haetsal_unlocked', '1'); } catch (e) {}
+        document.getElementById('pin-lock-overlay').classList.add('hidden');
+        pinBuffer = '';
+        playChime('bell');
+      } else {
+        document.getElementById('pin-error-msg').textContent = '보안코드가 일치하지 않습니다. 다시 입력해 주세요.';
+        pinBuffer = '';
+        renderPinDots();
+      }
+    }
+    function lockScreen() {
+      try { sessionStorage.removeItem('haetsal_unlocked'); } catch (e) {}
+      pinBuffer = '';
+      renderPinDots();
+      const hint = document.getElementById('pin-hint-text');
+      if (hint) hint.style.display = (state.pinCode === '1234') ? 'block' : 'none';
+      document.getElementById('pin-lock-overlay').classList.remove('hidden');
     }
 
     function updateClockAndHeader() {
@@ -2406,13 +2492,51 @@
       `);
     }
 
-    function searchKaraokeYouTube() {
+    
+    async function resolveYouTubeVideo(query) {
+      const m = query.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (m) return { videoId: m[1], list: [{ videoId: m[1], title: query }] };
+
+      const endpoints = [
+        `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`,
+        `https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
+        `https://vid.puffyan.us/api/v1/search?q=${encodeURIComponent(query)}&type=video`
+      ];
+
+      for (const ep of endpoints) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 3500);
+          const res = await fetch(ep, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : (data.items || []);
+          const parsed = items
+            .map(it => {
+              let vid = it.videoId || '';
+              if (!vid && it.url) {
+                const um = it.url.match(/v=([a-zA-Z0-9_-]{11})/);
+                if (um) vid = um[1];
+              }
+              return vid ? { videoId: vid, title: it.title || query } : null;
+            })
+            .filter(Boolean)
+            .slice(0, 6);
+          if (parsed.length > 0) return { videoId: parsed[0].videoId, list: parsed };
+        } catch (e) {}
+      }
+      return { videoId: '', list: [] };
+    }
+
+    async function searchKaraokeYouTube() {
       const q = document.getElementById('karaoke-yt-input')?.value.trim() || state.karaoke.ytQuery;
       if (!q) return;
       state.karaoke.ytQuery = q;
-      const match = q.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (match) state.karaoke.ytEmbedId = match[1];
-      else state.karaoke.ytEmbedId = 'SEARCH:' + encodeURIComponent(q);
+      showToast('유튜브 노래방 반주를 찾는 중...');
+      const res = await resolveYouTubeVideo(q);
+      state.karaoke.ytResults = res.list;
+      state.karaoke.ytEmbedId = res.videoId || ('EXTERNAL:' + encodeURIComponent(q));
       renderCurrentTab();
     }
 
@@ -2488,10 +2612,18 @@
                     <button onclick="searchKaraokeYouTube()" class="px-4 py-2 rounded-xl bg-emerald-500 font-bold text-sm text-white shrink-0">▶ 반주 재생</button>
                   </div>
                   ${state.karaoke.ytEmbedId ? `
-                    <div class="aspect-video rounded-xl overflow-hidden border border-purple-400 bg-black">
-                      ${state.karaoke.ytEmbedId.startsWith('SEARCH:')
-                        ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=${state.karaoke.ytEmbedId.slice(7)}&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
-                        : `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${state.karaoke.ytEmbedId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`}
+                    <div class="space-y-2">
+                      ${!state.karaoke.ytEmbedId.startsWith('EXTERNAL:') ? `
+                        <div class="aspect-video rounded-xl overflow-hidden border border-purple-400 bg-black">
+                          <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${state.karaoke.ytEmbedId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                      ` : `<div class="p-4 rounded-xl bg-black/50 border border-pink-400 text-center text-sm text-purple-100">검색된 반주 영상이 바로 재생되지 않을 때는 아래 <b>유튜브에서 바로 열기</b>를 눌러주세요!</div>`}
+                      ${(state.karaoke.ytResults || []).length > 1 ? `
+                        <div class="flex flex-wrap gap-1.5">
+                          ${state.karaoke.ytResults.slice(0, 4).map((r, i) => `<button onclick="state.karaoke.ytEmbedId='${r.videoId}'; renderCurrentTab();" class="px-2.5 py-1 rounded-lg text-xs border ${state.karaoke.ytEmbedId===r.videoId ? 'bg-pink-500 text-white border-pink-300' : 'bg-black/40 text-purple-200 border-purple-500/40'} truncate max-w-[160px]">${i+1}. ${r.title}</button>`).join('')}
+                        </div>
+                      ` : ''}
+                      <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(state.karaoke.ytQuery)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs">📺 재생이 안 되면 유튜브에서 바로 열기 ↗</a>
                     </div>
                   ` : `<div class="text-xs text-purple-300">추천곡을 누르거나 검색 후 ▶ 반주 재생을 누르면 여기서 바로 재생됩니다.</div>`}
                 </div>
@@ -2505,7 +2637,11 @@
     function openKaraokeSongEditor() {
       openModal('🎶 오늘의 추천곡 입력 (남자 10곡 / 여자 10곡)', `
         <div class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="text-sm font-bold block mb-1">🔒 접속 보안코드 (숫자 4~8자리)</label>
+                <input type="text" maxlength="8" value="${state.pinCode}" oninput="const v=this.value.replace(/[^0-9]/g,''); this.value=v; if(v.length>=4){state.pinCode=v; saveState(); showToast('보안코드가 변경되었습니다!');}" class="w-full px-3.5 py-2.5 rounded-xl border-2 font-bold" style="border-color: var(--border-soft);" placeholder="숫자 4자리 이상" />
+              </div>
             <div>
               <label class="font-bold text-sm block mb-1">👨 남자 노래 (한 줄에 1곡, 최대 10곡)</label>
               <textarea id="edit-male-songs" rows="8" class="w-full p-3 rounded-xl border-2 text-sm" style="border-color: var(--border-soft);">${state.karaoke.maleSongs.join('\n')}</textarea>
@@ -2520,12 +2656,14 @@
       `);
     }
 
-    function playMusicQuery() {
+    async function playMusicQuery() {
       const q = document.getElementById('music-listen-input').value.trim();
       if (!q) return;
       state.musicListen.query = q;
-      const match = q.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      state.musicListen.currentVideoId = match ? match[1] : ('SEARCH:' + encodeURIComponent(q));
+      showToast('유튜브에서 노래를 찾는 중...');
+      const res = await resolveYouTubeVideo(q);
+      state.musicListen.results = res.list;
+      state.musicListen.currentVideoId = res.videoId || ('EXTERNAL:' + encodeURIComponent(q));
       renderCurrentTab();
     }
 
@@ -2543,10 +2681,23 @@
 
           <div class="card-ui p-4">
             ${state.musicListen.currentVideoId ? `
-              <div class="aspect-video rounded-2xl overflow-hidden bg-black">
-                ${state.musicListen.currentVideoId.startsWith('SEARCH:')
-                  ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=${state.musicListen.currentVideoId.slice(7)}&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
-                  : `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${state.musicListen.currentVideoId}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`}
+              <div class="space-y-3">
+                ${!state.musicListen.currentVideoId.startsWith('EXTERNAL:') ? `
+                  <div class="aspect-video max-h-[420px] mx-auto rounded-2xl overflow-hidden bg-black">
+                    <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${state.musicListen.currentVideoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                  </div>
+                ` : `<div class="p-8 rounded-2xl text-center space-y-2" style="background: var(--bg-soft);">
+                  <div class="text-4xl">📺</div>
+                  <div class="font-bold">외부 임베드가 제한된 영상일 수 있습니다. 아래 버튼을 눌러 유튜브에서 바로 재생하세요!</div>
+                </div>`}
+                ${(state.musicListen.results || []).length > 1 ? `
+                  <div class="flex flex-wrap gap-2">
+                    ${state.musicListen.results.map((r, i) => `<button onclick="state.musicListen.currentVideoId='${r.videoId}'; renderCurrentTab();" class="px-3 py-1.5 rounded-xl border text-xs font-bold ${state.musicListen.currentVideoId===r.videoId ? 'hc-btn-primary text-white' : 'bg-white'}" style="${state.musicListen.currentVideoId===r.videoId ? 'background: var(--accent-teal);' : 'border-color: var(--border-soft);'}">${i+1}. ${r.title}</button>`).join('')}
+                  </div>
+                ` : ''}
+                <div class="flex justify-end">
+                  <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(state.musicListen.query)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-red-600 text-white font-bold text-sm">📺 유튜브에서 바로 열기 ↗</a>
+                </div>
               </div>
             ` : `
               <div class="p-12 text-center space-y-3" style="color: var(--text-sub);">
@@ -2976,6 +3127,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (sessionStorage.getItem('haetsal_unlocked') === '1') {
+          document.getElementById('pin-lock-overlay').classList.add('hidden');
+        }
+      } catch (e) {}
+      const hint = document.getElementById('pin-hint-text');
+      if (hint) hint.style.display = (state.pinCode === '1234') ? 'block' : 'none';
+      renderPinDots();
       if (state.highContrast) {
         document.body.classList.add('high-contrast');
         document.getElementById('hc-label').textContent = '기본화면';
