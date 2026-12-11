@@ -371,7 +371,7 @@
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
           <span class="text-xl">⚙️</span><span>교사 설정 · 연동</span>
         </button>
-        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v2.6 (2026.12.11)</div>
+        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v2.8 (2026.12.11)</div>
       </div>
     </aside>
 
@@ -476,7 +476,7 @@
   <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm md:text-base" style="background: var(--accent-teal-dark);"></div>
 
   <script>
-    const APP_VERSION = 'v2.6 (2026.12.11)';
+    const APP_VERSION = 'v2.8 (2026.12.11)';
     
     function compressImageDataUrl(dataUrl, maxDim = 360, quality = 0.78) {
       return new Promise((resolve) => {
@@ -651,7 +651,7 @@
       if (!imgUrl) imgUrl = await tryWiki(menuName + ' 음식');
       if (imgUrl) {
         state.planData.mealPhotos[menuName] = imgUrl;
-        saveState();
+        saveState(true);
       }
       return imgUrl;
     }
@@ -694,6 +694,114 @@
     // ★ 모든 기기에서 기본 주소만 열어도 자동 연동되게 하려면 아래 두 칸에 값을 넣거나 설정에서 [기본값 포함 index.html 받기]를 누르세요.
     const PRESET_FIREBASE_URL = "https://hope-academy-e1a88-default-rtdb.firebaseio.com";
     const PRESET_YOUTUBE_API_KEY = "AIzaSyB5EbCRAYGvno3ljzujB_UEjGo4KWvoKTM";
+
+    const DEFAULT_DEC_2026_PLANS = {
+      '2026-12-01': { am: '제과제빵', pm: '개인별지원 프로그램' },
+      '2026-12-02': { am: '미술', pm: '여가활동지원' },
+      '2026-12-03': { am: '댄스', pm: '개인별지원 프로그램' },
+      '2026-12-04': { am: '음악', pm: '맞춤형스포츠' },
+      '2026-12-07': { am: '지역사회적응훈련', pm: '개인별지원 프로그램' },
+      '2026-12-08': { am: '제과제빵', pm: '개인별지원 프로그램' },
+      '2026-12-09': { am: '제2회 희망터 e스포츠 어울림 대회', pm: '제2회 희망터 e스포츠 어울림 대회' },
+      '2026-12-10': { am: '댄스', pm: '개인별지원 프로그램' },
+      '2026-12-11': { am: '음악', pm: '안전의무교육 (이용인 인권교육)' },
+      '2026-12-14': { am: '안전의무교육', pm: '개인별지원 프로그램' },
+      '2026-12-15': { am: '제과제빵', pm: '개인별지원 프로그램' },
+      '2026-12-16': { am: '미술', pm: '여가활동지원' },
+      '2026-12-17': { am: '댄스', pm: '개인별지원 프로그램' },
+      '2026-12-18': { am: '음악', pm: '맞춤형스포츠' },
+      '2026-12-21': { am: '여가문화', pm: '개인별지원 프로그램' },
+      '2026-12-22': { am: '제과제빵', pm: '개인별지원 프로그램' },
+      '2026-12-23': { am: '미술', pm: '여가활동지원' },
+      '2026-12-24': { am: '댄스', pm: '개인별지원 프로그램' },
+      '2026-12-25': { am: '크리스마스 (휴관)', pm: '크리스마스 (휴관)' },
+      '2026-12-28': { am: '지역사회적응훈련', pm: '개인별지원 프로그램' },
+      '2026-12-29': { am: '제과제빵', pm: '개인별지원 프로그램' },
+      '2026-12-30': { am: '미술', pm: '여가활동지원' },
+      '2026-12-31': { am: '댄스', pm: '개인별지원 프로그램' }
+    };
+
+    const DEFAULT_DEC_2026_MEALS = {
+      '2026-12-01': ['밥','콩나물국','간장돈육불고기','김치야채전','우엉채조림','깍두기'],
+      '2026-12-02': ['밥','미역국','두부양념조림','오이도라지무침','궁채절임','배추김치'],
+      '2026-12-03': ['밥','시금치된장국','닭도리탕','파래무침','무채장아찌','배추김치'],
+      '2026-12-04': ['밥','유부채무국','미트볼피망조림','어니언링튀김','단무지무침','배추김치'],
+      '2026-12-07': ['밥','얼큰콩나물국','등심수제돈까스','양배추샐러드','무말랭이','배추김치'],
+      '2026-12-08': ['밥','근대된장국','제육볶음','옛날소시지전','오징어진미채무침','깍두기'],
+      '2026-12-09': ['밥','소고기미역국','고등어구이','콩나물무침','양념깻잎','배추김치'],
+      '2026-12-10': ['밥','애호박된장찌개','베이컨계란말이','무생채','꽈리고추멸치볶음','배추김치'],
+      '2026-12-11': ['밥','어묵국','단호박카레','감자튀김(슈스트링)','단무지무침','배추김치'],
+      '2026-12-14': ['밥','북엇국','해물완자전','오이나물','콩자반','배추김치'],
+      '2026-12-15': ['밥','소고기배추국','안동찜닭','파래무침','오복채','깍두기'],
+      '2026-12-16': ['밥','시래기국','한식잡채','어묵야채볶음','김자반','배추김치'],
+      '2026-12-17': ['밥','김치콩나물국','너비아니구이','미역줄기볶음','무말랭이','깍두기'],
+      '2026-12-18': ['밥','건새우아욱국','김치돈육볶음','김말이튀김','단무지무침','배추김치'],
+      '2026-12-21': ['밥','김치찌개','함박스테이크/소스','얼갈이나물','간장깻잎','배추김치'],
+      '2026-12-22': ['밥','들깨미역국','고추장불고기','곰피&초장','궁채절임','깍두기'],
+      '2026-12-23': ['밥','얼갈이된장국','생선가스/타르타르소스','숙주나물','아삭고추장아찌','배추김치'],
+      '2026-12-24': ['밥','계란물만둣국','유니짜장','군만두','짜사이무침','배추김치'],
+      '2026-12-25': ['크리스마스 (휴관)'],
+      '2026-12-28': ['밥','우거지된장국','돈육찹스테이크','콩나물무침','멸치양념볶음','배추김치'],
+      '2026-12-29': ['밥','황태뭇국','코다리양념조림','도토리묵무침','배추겉절이','깍두기'],
+      '2026-12-30': ['밥','미역국','탕수육&칠리소스','무나물','연근조림','배추김치'],
+      '2026-12-31': ['밥','매콤어묵국','마파두부','감자당근채볶음','무생채','배추김치']
+    };
+
+    function getLocalIsoDate(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function syncMonthCalendarToToday(force = false) {
+      if (!state.planData) return;
+      if (!state.planData.monthlyPlansByDate) state.planData.monthlyPlansByDate = {};
+      if (!state.planData.monthlyMealsByDate) state.planData.monthlyMealsByDate = {};
+      Object.entries(DEFAULT_DEC_2026_PLANS).forEach(([k, v]) => {
+        if (!state.planData.monthlyPlansByDate[k]) state.planData.monthlyPlansByDate[k] = v;
+      });
+      Object.entries(DEFAULT_DEC_2026_MEALS).forEach(([k, v]) => {
+        if (!state.planData.monthlyMealsByDate[k]) state.planData.monthlyMealsByDate[k] = v;
+      });
+
+      const now = new Date();
+      const todayKey = getLocalIsoDate(now);
+      if (force || state.planData.activeSyncedDate !== todayKey) {
+        if (state.planData.monthlyPlansByDate[todayKey]) {
+          state.planData.todayMorning = state.planData.monthlyPlansByDate[todayKey].am;
+          state.planData.todayAfternoon = state.planData.monthlyPlansByDate[todayKey].pm;
+        }
+        if (state.planData.monthlyMealsByDate[todayKey]) {
+          state.planData.todayMenu = [...state.planData.monthlyMealsByDate[todayKey]];
+        }
+        // 다음 평일(내일) 일정
+        for (let offset = 1; offset <= 4; offset++) {
+          const nd = new Date(now.getTime() + offset * 86400000);
+          const nKey = getLocalIsoDate(nd);
+          if (state.planData.monthlyPlansByDate[nKey]) {
+            state.planData.tomorrowMorning = state.planData.monthlyPlansByDate[nKey].am;
+            state.planData.tomorrowAfternoon = state.planData.monthlyPlansByDate[nKey].pm;
+            break;
+          }
+        }
+        // 이번 주 월~금 반영
+        const dow = now.getDay(); // 0=Sun..6=Sat
+        const mondayOffset = dow === 0 ? -6 : (1 - dow);
+        const dayNames = ['월','화','수','목','금'];
+        for (let i = 0; i < 5; i++) {
+          const wd = new Date(now.getTime() + (mondayOffset + i) * 86400000);
+          const wKey = getLocalIsoDate(wd);
+          if (state.planData.monthlyPlansByDate[wKey]) {
+            state.planData.weeklyPlans[dayNames[i]] = { ...state.planData.monthlyPlansByDate[wKey] };
+          }
+          if (state.planData.monthlyMealsByDate[wKey]) {
+            state.planData.weeklyMeals[dayNames[i]] = [...state.planData.monthlyMealsByDate[wKey]];
+          }
+        }
+        state.planData.activeSyncedDate = todayKey;
+      }
+    }
 
     const state = {
       activeTab: 'home',
@@ -864,6 +972,7 @@
           showToast('Firebase 규칙(Rules)에서 .read / .write가 true인지 확인해 주세요!');
           return;
         }
+        initialCloudPullDone = true;
         lastCloudUpdatedAt = toSave.updatedAt;
         cloudStatusText = '🟢 클라우드 연결됨 (모든 기기 실시간 동기화 중)';
         renderCurrentTab();
@@ -994,7 +1103,7 @@
         localStorage.setItem('haetsal_center_state_v1', JSON.stringify(toSave));
       } catch (e) {}
 
-      if (!skipCloud && state.firebaseUrl) {
+      if (!skipCloud && state.firebaseUrl && initialCloudPullDone) {
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => {
           syncPushFirebase('center_state', toSave);
@@ -1091,6 +1200,7 @@
     }
 
     let lastCloudUpdatedAt = 0;
+    let initialCloudPullDone = false;
     function applyRestoredData(cs) {
       if (!cs) return;
       const keepPhoneMode = state.brushing.phoneMode;
@@ -1105,6 +1215,7 @@
       document.body.classList.toggle('high-contrast', !!state.highContrast);
       const hcLbl = document.getElementById('hc-label');
       if (hcLbl) hcLbl.textContent = state.highContrast ? '기본화면' : '고대비';
+      syncMonthCalendarToToday(false);
       updateClockAndHeader();
       renderCurrentTab();
     }
@@ -1117,6 +1228,7 @@
         if (!res.ok) { cloudStatusText = `⚠️ Firebase 오류 (${res.status})`; return; }
         cloudStatusText = '🟢 클라우드 연결됨 (실시간 동기화 중)';
         const remote = await res.json();
+        initialCloudPullDone = true;
         if (!remote) return;
 
         if (remote.center_state && remote.center_state.updatedAt && remote.center_state.updatedAt > lastCloudUpdatedAt) {
@@ -1139,7 +1251,7 @@
           saveState(true);
           if (state.activeTab === 'election') renderCurrentTab();
         }
-      } catch (e) {}
+      } catch (e) { initialCloudPullDone = true; }
     }
 
     function startFirebaseSync() {
@@ -1843,53 +1955,102 @@
       renderCurrentTab();
     }
 
-        async function runOcrAndApply(type, dataUrl) {
+    function cropImageColumn(img, xRatioStart, xRatioEnd, yRatioStart, yRatioEnd) {
+      const c = document.createElement('canvas');
+      const sx = Math.floor(img.width * xRatioStart);
+      const sy = Math.floor(img.height * yRatioStart);
+      const sw = Math.max(20, Math.floor(img.width * (xRatioEnd - xRatioStart)));
+      const sh = Math.max(20, Math.floor(img.height * (yRatioEnd - yRatioStart)));
+      c.width = sw * 2;
+      c.height = sh * 2;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    }
+
+    async function runOcrAndApply(type, dataUrl) {
       if (typeof Tesseract === 'undefined') {
         showToast('OCR 인식 엔진을 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
-      showToast('🔍 이미지 속 한글 글자를 자동 인식하고 있습니다... (약 5~10초 소요)');
+      showToast('🔍 표의 월~금 요일별 칸을 나누어 정밀 인식하고 있습니다... (약 10~15초)');
       try {
-        const res = await Tesseract.recognize(dataUrl, 'kor+eng');
-        const text = (res?.data?.text || '').trim();
-        if (!text) {
-          showToast('이미지에서 글자를 찾지 못했습니다. 아래에서 직접 입력해 주세요.');
-          return;
-        }
-        const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length >= 2);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = dataUrl;
+        });
 
-        if (type === 'meal') {
-          const tokens = text.split(/[\n,\/\|·]+/).map(t => t.trim()).filter(t => t.length >= 2 && t.length <= 12 && !/^[0-9월화수목금토일()\s.-]+$/.test(t));
-          const uniqueMenus = [...new Set(tokens)].slice(0, 6);
-          if (uniqueMenus.length > 0) {
-            state.planData.todayMenu = uniqueMenus;
-            saveState();
-            renderCurrentTab();
-            showToast(`✅ 식단표에서 ${uniqueMenus.length}개 메뉴를 인식해 음식 사진을 불러옵니다!`);
-            loadAllMealPhotos(true);
-          } else {
-            showToast('인식된 텍스트: ' + lines.slice(0, 2).join(' / '));
-          }
-        } else {
-          const progNames = state.programs.map(p => p.name);
-          const matched = [];
+        // 월~금 5열 비율 (계획안은 좌측 '오전/오후' 열이 있어 0.14부터, 식단표는 0.04부터 시작)
+        const colBounds = type === 'plan'
+          ? [[0.14,0.31],[0.31,0.47],[0.47,0.63],[0.63,0.79],[0.79,0.95]]
+          : [[0.04,0.23],[0.23,0.42],[0.42,0.61],[0.61,0.80],[0.80,0.96]];
+        const yStart = type === 'plan' ? 0.18 : 0.13;
+        const yEnd = type === 'plan' ? 0.62 : 0.90;
+
+        const now = new Date();
+        const ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        let parsedDaysCount = 0;
+
+        if (!state.planData.monthlyPlansByDate) state.planData.monthlyPlansByDate = {};
+        if (!state.planData.monthlyMealsByDate) state.planData.monthlyMealsByDate = {};
+
+        for (let colIdx = 0; colIdx < 5; colIdx++) {
+          const [xs, xe] = colBounds[colIdx];
+          const colUrl = cropImageColumn(img, xs, xe, yStart, yEnd);
+          const res = await Tesseract.recognize(colUrl, 'kor+eng');
+          const lines = (res?.data?.text || '').split(/\n+/).map(l => l.replace(/[|_~`]/g, '').trim()).filter(Boolean);
+
+          let curDay = null;
+          let buf = [];
+          const flushDay = () => {
+            if (!curDay || buf.length === 0) return;
+            const dateKey = `${ymPrefix}-${String(curDay).padStart(2, '0')}`;
+            if (type === 'meal') {
+              const menus = buf.filter(x => x.length >= 1 && x.length <= 16 && !/^[0-9일월화수목금토.\s]+$/.test(x));
+              if (menus.length > 0) {
+                state.planData.monthlyMealsByDate[dateKey] = menus.slice(0, 7);
+                parsedDaysCount++;
+              }
+            } else {
+              const items = buf.filter(x => x.length >= 2 && !/^[0-9일월화수목금토.\s]+$/.test(x));
+              if (items.length >= 1) {
+                state.planData.monthlyPlansByDate[dateKey] = {
+                  am: items[0],
+                  pm: items.slice(1).join(' ') || items[0]
+                };
+                parsedDaysCount++;
+              }
+            }
+          };
+
           lines.forEach(line => {
-            progNames.forEach(pn => {
-              const shortKw = pn.replace('신나는 ', '').replace('창의 ', '').replace('맞춤형 ', '').replace('희망 ', '');
-              if (line.includes(shortKw)) matched.push(pn);
-            });
+            const m = line.match(/^(\d{1,2})\s*일?$/);
+            if (m) {
+              const n = parseInt(m[1], 10);
+              if (n >= 1 && n <= 31) {
+                flushDay();
+                curDay = n;
+                buf = [];
+                return;
+              }
+            }
+            if (curDay !== null) buf.push(line);
           });
-          if (matched.length > 0) {
-            const days = ['월','화','수','목','금'];
-            days.forEach((d, idx) => {
-              state.planData.weeklyPlans[d].am = matched[(idx * 2) % matched.length];
-              state.planData.weeklyPlans[d].pm = matched[(idx * 2 + 1) % matched.length];
-            });
-            syncTodayFromWeeklyPlan();
-            showToast(`✅ 주간계획표 이미지에서 ${matched.length}개 프로그램을 인식해 반영했습니다!`);
-          } else {
-            showToast('이미지는 등록되었으나 일치하는 프로그램명을 찾지 못했습니다. 위 목록에서 선택해 주세요.');
-          }
+          flushDay();
+        }
+
+        if (parsedDaysCount > 0) {
+          syncMonthCalendarToToday(true);
+          saveState();
+          renderCurrentTab();
+          showToast(`✅ 이미지에서 총 ${parsedDaysCount}일 치 일정을 날짜별로 자동 반영했습니다!`);
+          if (type === 'meal') loadAllMealPhotos(true);
+        } else {
+          showToast('이미지는 저장되었으나 날짜 칸 인식에 실패했습니다. 아래 입력칸에서 직접 수정할 수 있습니다.');
         }
       } catch (err) {
         showToast('이미지 인식 중 오류가 발생했습니다.');
@@ -3991,6 +4152,7 @@
       });
       startRelayListener();
 
+      syncMonthCalendarToToday(false);
       switchTab(state.activeTab || 'home');
       renderTimerUI();
       loadAllMealPhotos(true);
