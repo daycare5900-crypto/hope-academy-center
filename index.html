@@ -370,7 +370,7 @@
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
           <span class="text-xl">⚙️</span><span>교사 설정 · 연동</span>
         </button>
-        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v1.6 (2026.12.11)</div>
+        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v1.7 (2026.12.11)</div>
       </div>
     </aside>
 
@@ -455,7 +455,7 @@
   <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm md:text-base" style="background: var(--accent-teal-dark);"></div>
 
   <script>
-    const APP_VERSION = 'v1.6 (2026.12.11)';
+    const APP_VERSION = 'v1.7 (2026.12.11)';
     function makeAvatarSvg(name, bgHex) {
       const initial = name ? name.slice(0, 1) : '😊';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -3145,6 +3145,55 @@
       reader.readAsDataURL(file);
     }
 
+    
+    function addProgramItem() {
+      const icon = document.getElementById('new-prog-icon')?.value.trim() || '✨';
+      const name = document.getElementById('new-prog-name')?.value.trim();
+      if (!name) { showToast('추가할 프로그램 이름을 입력해 주세요.'); return; }
+      state.programs.push({ id: 'p_' + Date.now(), name, icon, photo: '' });
+      saveState();
+      renderCurrentTab();
+      showToast(`"${name}" 프로그램이 추가되었습니다!`);
+    }
+    function deleteProgramItem(pid) {
+      if (state.programs.length <= 1) { showToast('최소 1개의 프로그램은 남겨주세요.'); return; }
+      state.programs = state.programs.filter(p => p.id !== pid);
+      saveState();
+      renderCurrentTab();
+      showToast('프로그램이 삭제되었습니다.');
+    }
+    function addUserItem() {
+      const name = document.getElementById('new-user-name')?.value.trim();
+      const gender = document.getElementById('new-user-gender')?.value || 'M';
+      const level = document.getElementById('new-user-level')?.value || 'B';
+      if (!name) { showToast('이용인 이름을 입력해 주세요.'); return; }
+      const color = PASTEL_COLORS[state.users.length % PASTEL_COLORS.length];
+      state.users.push({
+        id: 'u_' + Date.now(),
+        name,
+        gender,
+        level,
+        karaokeTeacherPopup: false,
+        photo: makeAvatarSvg(name, color)
+      });
+      saveState();
+      renderCurrentTab();
+      showToast(`${name}님이 이용인 명단에 추가되었습니다!`);
+    }
+    function deleteUserItem(uid) {
+      const target = state.users.find(u => u.id === uid);
+      if (!target) return;
+      if (state.users.length <= 1) { showToast('최소 1명의 이용인은 남겨주세요.'); return; }
+      state.users = state.users.filter(u => u.id !== uid);
+      // Clean up brushing/baking references if needed
+      state.brushing.femaleOrder = (state.brushing.femaleOrder || []).filter(id => id !== uid);
+      state.brushing.maleOrder = (state.brushing.maleOrder || []).filter(id => id !== uid);
+      state.baking.groups.forEach(g => { g.memberIds = g.memberIds.filter(id => id !== uid); });
+      saveState();
+      renderCurrentTab();
+      showToast(`${target.name}님이 명단에서 삭제되었습니다.`);
+    }
+
     function uploadProgramPhoto(pid, input) {
       const file = input.files[0];
       if (!file) return;
@@ -3209,14 +3258,22 @@
           </div>
 
           <div class="card-ui p-5 space-y-3">
-            <h3 class="font-title text-xl">🖼️ 프로그램별 대표 사진 설정 (종례·시간표 자동 반영)</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-title text-xl">🖼️ 프로그램 관리 · 대표 사진 설정 (추가/수정/삭제)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="new-prog-icon" type="text" value="✨" class="w-14 px-2 py-1.5 rounded-xl border text-center text-sm" placeholder="아이콘" />
+                <input id="new-prog-name" type="text" class="px-3 py-1.5 rounded-xl border text-sm font-bold w-40" placeholder="새 프로그램 이름" />
+                <button onclick="addProgramItem()" class="hc-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent-teal);">+ 프로그램 추가</button>
+              </div>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               ${state.programs.map(p => `
-                <div class="p-3 rounded-2xl border-2 text-center space-y-2" style="border-color: var(--border-soft);">
+                <div class="p-3 rounded-2xl border-2 text-center space-y-2 relative" style="border-color: var(--border-soft);">
+                  <button onclick="deleteProgramItem('${p.id}')" class="absolute top-2 right-2 px-2 py-0.5 rounded-lg border text-[11px] font-bold bg-rose-50 text-rose-700" title="프로그램 삭제">삭제</button>
                   <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border flex items-center justify-center text-3xl" style="background: var(--bg-soft);">
                     ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.icon}
                   </div>
-                  <div class="font-bold text-sm">${p.name}</div>
+                  <input type="text" value="${p.name}" onchange="const x=state.programs.find(a=>a.id==='${p.id}'); if(x){x.name=this.value; saveState();}" class="w-full text-center font-bold text-sm px-2 py-1 rounded-lg border" />
                   <label class="inline-block px-3 py-1 rounded-xl border text-xs font-bold cursor-pointer" style="background: var(--bg-mint);">
                     사진 올리기 <input type="file" accept="image/*" class="hidden" onchange="uploadProgramPhoto('${p.id}', this)" />
                   </label>
@@ -3226,7 +3283,22 @@
           </div>
 
           <div class="card-ui p-5 space-y-3">
-            <h3 class="font-title text-xl">👥 이용인 명단 · 사진 · 스포츠 수행도 · 노래방 선생님 팝업 설정</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-title text-xl">👥 이용인 명단 관리 (총 ${state.users.length}명 · 추가/수정/삭제)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="new-user-name" type="text" class="px-3 py-1.5 rounded-xl border text-sm font-bold w-28" placeholder="이용인 이름" />
+                <select id="new-user-gender" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold">
+                  <option value="M">남자</option>
+                  <option value="F">여자</option>
+                </select>
+                <select id="new-user-level" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold">
+                  <option value="A">수행도 A</option>
+                  <option value="B" selected>수행도 B</option>
+                  <option value="C">수행도 C</option>
+                </select>
+                <button onclick="addUserItem()" class="hc-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent-teal);">+ 이용인 추가</button>
+              </div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${state.users.map(u => `
                 <div class="p-3 rounded-2xl border-2 flex items-center gap-3" style="border-color: var(--border-soft);">
@@ -3252,6 +3324,7 @@
                       <label class="px-2 py-0.5 rounded border cursor-pointer" style="background: var(--bg-soft);">
                         사진 변경 <input type="file" accept="image/*" class="hidden" onchange="uploadUserPhoto('${u.id}', this)" />
                       </label>
+                      <button onclick="deleteUserItem('${u.id}')" class="ml-auto px-2 py-0.5 rounded border font-bold bg-rose-50 text-rose-700">삭제</button>
                     </div>
                   </div>
                 </div>
