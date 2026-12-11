@@ -370,7 +370,7 @@
         <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-1 rounded-xl text-left text-sm font-bold">
           <span class="text-xl">⚙️</span><span>교사 설정 · 연동</span>
         </button>
-        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v1.7 (2026.12.11)</div>
+        <div class="px-3 pt-1 text-[11px] font-bold text-center opacity-75" style="color: var(--text-sub);">버전 v1.8 (2026.12.11)</div>
       </div>
     </aside>
 
@@ -455,7 +455,7 @@
   <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm md:text-base" style="background: var(--accent-teal-dark);"></div>
 
   <script>
-    const APP_VERSION = 'v1.7 (2026.12.11)';
+    const APP_VERSION = 'v1.8 (2026.12.11)';
     function makeAvatarSvg(name, bgHex) {
       const initial = name ? name.slice(0, 1) : '😊';
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
@@ -782,6 +782,9 @@
       };
     }
 
+    let lastSyncedBrushTs = 0;
+    let firebasePollTimer = null;
+
     async function syncPushFirebase(path, data) {
       if (!state.firebaseUrl) return;
       const base = state.firebaseUrl.replace(/\/+$/, '');
@@ -792,6 +795,39 @@
           body: JSON.stringify(data)
         });
       } catch (e) {}
+    }
+
+    async function syncPullFirebase() {
+      if (!state.firebaseUrl) return;
+      const base = state.firebaseUrl.replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${base}.json`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote) return;
+
+        if (remote.brushing && remote.brushing.callTs && remote.brushing.callTs !== lastSyncedBrushTs) {
+          lastSyncedBrushTs = remote.brushing.callTs;
+          state.brushing = { ...state.brushing, ...remote.brushing, phoneMode: state.brushing.phoneMode };
+          saveState();
+          announceBrushing(state.brushing.lastCalledName);
+          showToast(`📱 휴대폰 호출: ${state.brushing.lastCalledName}님 양치 순서!`);
+          if (state.activeTab === 'brushing') renderCurrentTab();
+        }
+        if (Array.isArray(remote.election_ballots) && remote.election_ballots.length !== state.election.ballots.length) {
+          state.election.ballots = remote.election_ballots;
+          saveState();
+          if (state.activeTab === 'election') renderCurrentTab();
+        }
+      } catch (e) {}
+    }
+
+    function startFirebaseSync() {
+      clearInterval(firebasePollTimer);
+      if (state.firebaseUrl) {
+        syncPullFirebase();
+        firebasePollTimer = setInterval(syncPullFirebase, 2000);
+      }
     }
 
     let toastTimer = null;
@@ -1494,6 +1530,7 @@
       renderCurrentTab();
       showToast('인터넷에서 실제 음식 사진을 불러오는 중...');
       loadAllMealPhotos(true);
+      startFirebaseSync();
     }
 
     function renderPlan(el) {
@@ -1893,6 +1930,8 @@
       const user = state.users.find(u => u.id === uid);
       if (user) {
         state.brushing.lastCalledName = user.name;
+        state.brushing.callTs = Date.now();
+        lastSyncedBrushTs = state.brushing.callTs;
         saveState();
         announceBrushing(user.name);
         if (bc) bc.postMessage({ type: 'BRUSHING_CALL', payload: state.brushing });
@@ -2632,17 +2671,19 @@
 
       const endpoints = [
         `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`,
+        `https://pipedapi.adminforge.de/search?q=${encodeURIComponent(query)}&filter=videos`,
         `https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
-        `https://vid.puffyan.us/api/v1/search?q=${encodeURIComponent(query)}&type=video`
+        `https://invidious.nerdvpn.de/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
+        `https://iv.ggtyler.dev/api/v1/search?q=${encodeURIComponent(query)}&type=video`
       ];
 
-      for (const ep of endpoints) {
+      const fetchOne = async (ep) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
         try {
-          const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 3500);
           const res = await fetch(ep, { signal: ctrl.signal });
           clearTimeout(tid);
-          if (!res.ok) continue;
+          if (!res.ok) throw new Error('bad status');
           const data = await res.json();
           const items = Array.isArray(data) ? data : (data.items || []);
           const parsed = items
@@ -2656,10 +2697,19 @@
             })
             .filter(Boolean)
             .slice(0, 6);
-          if (parsed.length > 0) return { videoId: parsed[0].videoId, list: parsed };
-        } catch (e) {}
+          if (parsed.length === 0) throw new Error('empty');
+          return { videoId: parsed[0].videoId, list: parsed };
+        } catch (e) {
+          clearTimeout(tid);
+          throw e;
+        }
+      };
+
+      try {
+        return await Promise.any(endpoints.map(fetchOne));
+      } catch (e) {
+        return { videoId: '', list: [] };
       }
-      return { videoId: '', list: [] };
     }
 
     async function searchKaraokeYouTube() {
@@ -2803,8 +2853,13 @@
             <h2 class="font-title text-2xl md:text-3xl">🎧 노래 듣기 (유튜브 바로 재생)</h2>
             <p class="text-sm" style="color: var(--text-sub);">외부 창으로 튕기지 않고 화면 안에서 바로 노래를 검색하고 들을 수 있어요.</p>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="music-listen-input" type="text" value="${state.musicListen.query}" class="flex-1 px-4 py-3 rounded-2xl border-2 text-base" style="border-color: var(--border-soft);" placeholder="듣고 싶은 노래 제목이나 유튜브 주소를 입력하세요" />
+              <input id="music-listen-input" type="text" value="${state.musicListen.query}" class="flex-1 px-4 py-3 rounded-2xl border-2 text-base" style="border-color: var(--border-soft);" placeholder="노래 제목 또는 유튜브 주소(youtu.be/...)를 붙여넣으세요" />
               <button onclick="playMusicQuery()" class="hc-btn-primary px-6 py-3 rounded-2xl font-title text-lg text-white shrink-0" style="background: var(--accent-teal);">🔍 검색 & 바로 듣기</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-xs font-bold" style="color: var(--text-sub);">바로 듣기 추천:</span>
+              <button onclick="state.musicListen.currentVideoId='jfKfPfyJRdk'; state.musicListen.query='잔잔한 로파이 음악'; renderCurrentTab();" class="px-3 py-1 rounded-xl border text-xs font-bold" style="background: var(--bg-mint); border-color: var(--border-soft);">🎹 잔잔한 음악</button>
+              <button onclick="state.musicListen.currentVideoId='5qap5aO4i9A'; state.musicListen.query='기분 좋은 피아노'; renderCurrentTab();" class="px-3 py-1 rounded-xl border text-xs font-bold" style="background: var(--bg-soft); border-color: var(--border-soft);">☀️ 기분 좋은 연주</button>
             </div>
           </div>
 
@@ -3224,7 +3279,7 @@
               </div>
               <div>
                 <label class="text-sm font-bold block mb-1">Firebase 실시간 DB URL (휴대폰↔전자칠판 연동용)</label>
-                <input type="url" value="${state.firebaseUrl}" oninput="state.firebaseUrl=this.value; saveState();" class="w-full px-3.5 py-2.5 rounded-xl border-2" style="border-color: var(--border-soft);" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+                <input type="url" value="${state.firebaseUrl}" oninput="state.firebaseUrl=this.value.trim(); saveState(); startFirebaseSync();" class="w-full px-3.5 py-2.5 rounded-xl border-2" style="border-color: var(--border-soft);" placeholder="https://your-project-default-rtdb.firebaseio.com" />
               </div>
             </div>
           </div>
@@ -3353,6 +3408,7 @@
       switchTab('home');
       renderTimerUI();
       loadAllMealPhotos(true);
+      startFirebaseSync();
     });
   </script>
 </body>
